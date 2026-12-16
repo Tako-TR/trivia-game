@@ -38,12 +38,7 @@
       min-height: 100vh;
       min-height: -webkit-fill-available;
       overflow-x: hidden;
-      transition: background-color 0.4s ease, transform 0.4s ease;
-    }
-
-    /* INVERTED / MIRRORED SCREEN SABOTAGE */
-    body.screen-inverted {
-      transform: scaleX(-1);
+      transition: background-color 0.4s ease;
     }
 
     body.flash-correct { animation: flashG 0.8s ease-out; }
@@ -268,165 +263,67 @@
       cursor: pointer;
     }
 
-    /* ANIMATED VICTIM SABOTAGE OVERLAYS */
     .sabotage-overlay {
       position: fixed;
       inset: 0;
-      z-index: 99999;
       pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.3s;
+    }
+    .sabotage-overlay.ink-splash {
+      background: radial-gradient(circle at 40% 30%, #000000 0%, rgba(15,23,42,0.92) 75%);
+      pointer-events: auto;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 20px;
-      animation: fadeInOverlay 0.2s ease-out forwards;
     }
-    @keyframes fadeInOverlay {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .sabotage-overlay.ink-splatter {
-      background: radial-gradient(circle at center, rgba(10, 10, 10, 0.96) 0%, rgba(2, 6, 23, 0.98) 75%);
-      box-shadow: inset 0 0 80px #000000;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-    .ink-blot-shape {
-      width: 220px;
-      height: 220px;
-      background: #000000;
-      border-radius: 48% 52% 60% 40% / 45% 55% 45% 55%;
-      box-shadow: 0 0 50px rgba(0,0,0,0.9), inset 0 0 25px #1e293b;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-size: 4rem;
-      animation: inkSplat 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-      margin-bottom: 1.5rem;
-    }
-    @keyframes inkSplat {
-      0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
-      70% { transform: scale(1.15) rotate(10deg); }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
-    }
-
-    .sabotage-overlay.static-emp {
-      background: 
-        repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0px, rgba(255,255,255,0.06) 2px, transparent 4px),
-        radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(3, 7, 18, 0.92) 100%);
-      animation: crtFlicker 0.08s infinite alternate;
-      backdrop-filter: blur(5px);
-    }
-    @keyframes crtFlicker {
-      0% { opacity: 0.85; filter: contrast(140%) brightness(1.1); }
-      100% { opacity: 1; filter: contrast(180%) brightness(0.9); }
-    }
-
-    .sabotage-overlay.invert-glitch {
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.3) 0%, rgba(3, 7, 18, 0.9) 100%);
-    }
-
-    .sabotage-overlay.shield-reflect {
-      background: radial-gradient(circle, rgba(16, 185, 129, 0.35) 0%, rgba(3, 7, 18, 0.92) 100%);
-    }
-
-    /* ACTION & POWERUP DOCK */
-    .powerup-dock {
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.4), rgba(15, 23, 42, 0.95));
-      border: 1.5px solid #a855f7;
-      border-radius: 14px;
-      padding: 0.85rem;
-      margin-top: 0.75rem;
-      text-align: left;
-      box-shadow: 0 8px 24px rgba(168, 85, 247, 0.35);
-      animation: smoothFade 0.3s ease-out;
-    }
-    .powerup-dock-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-    }
-    .powerup-dock-title {
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #e9d5ff;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .energy-meter {
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #facc15;
-      background: rgba(250, 204, 21, 0.15);
-      border: 1px solid rgba(250, 204, 21, 0.4);
-      padding: 2px 8px;
-      border-radius: 9999px;
-    }
-    .powerup-buttons-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.45rem;
-    }
-    .btn-powerup {
-      background: #1e293b;
-      border: 1.5px solid #6b21a8;
-      color: #f8fafc;
-      padding: 0.6rem 0.25rem;
-      border-radius: 10px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
+    .sabotage-overlay.static-jam {
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.15) 0px, rgba(255,255,255,0.05) 2px, transparent 4px), #030712;
+      pointer-events: auto;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      gap: 3px;
-      box-shadow: 0 3px 0 #3b0764, 0 4px 10px rgba(0,0,0,0.4);
-      transition: all 0.12s;
-    }
-    .btn-powerup:hover:not(:disabled) {
-      border-color: #c084fc;
-      background: #2e1065;
-    }
-    .btn-powerup:active:not(:disabled) {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #3b0764;
-    }
-    .btn-powerup:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-      border-color: #334155;
-      box-shadow: none;
-    }
-    .btn-powerup.shield-btn {
-      border-color: #059669;
-      box-shadow: 0 3px 0 #064e3b;
-    }
-    .btn-powerup.shield-btn.active-shield {
-      background: #065f46;
-      border-color: #34d399;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.6);
-      color: #6ee7b7;
-    }
-    .btn-powerup.lifeline-btn {
-      border-color: #0284c7;
-      box-shadow: 0 3px 0 #075985;
-    }
-    .powerup-icon { font-size: 1.2rem; }
-    .powerup-cost { font-size: 0.65rem; color: #facc15; font-weight: 900; }
-    #powerup-feedback {
-      font-size: 0.72rem;
-      font-weight: 800;
-      margin-top: 0.45rem;
+      align-items: center;
       text-align: center;
-      min-height: 1.1rem;
+      padding: 20px;
+      animation: staticFlicker 0.1s infinite;
     }
+    @keyframes staticFlicker {
+      0% { opacity: 0.85; }
+      50% { opacity: 0.98; }
+      100% { opacity: 0.85; }
+    }
+
+    .sabotage-panel {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(15, 23, 42, 0.9));
+      border: 1.5px solid #a855f7;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: left;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.25);
+    }
+    .sabotage-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sab-btn {
+      background: #1e293b;
+      border: 1px solid #a855f7;
+      color: #e9d5ff;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .sab-btn:active { transform: scale(0.96); background: #7c3aed; color: #fff; }
 
     .tab-bar {
       display: flex;
@@ -527,7 +424,6 @@
       text-align: left;
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 0.75rem;
       box-shadow: 0 4px 0 #0d1522, 0 6px 14px rgba(0, 0, 0, 0.35);
       transform: translateY(0);
@@ -542,15 +438,6 @@
       color: #38bdf8;
       font-weight: 900;
       font-size: 1rem;
-    }
-    .option-btn .lifeline-pct {
-      color: #38bdf8;
-      font-weight: 900;
-      font-size: 0.85rem;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 2px 8px;
-      border-radius: 6px;
     }
     .option-btn.selected {
       background-color: #064e3b !important;
@@ -625,32 +512,18 @@
       background: linear-gradient(135deg, rgba(6, 78, 59, 0.95), rgba(4, 120, 87, 0.85));
       backdrop-filter: blur(12px);
       border: 2px solid #10b981;
-      padding: 0.85rem;
+      padding: 0.75rem;
       border-radius: 12px;
       margin: 0.25rem 0;
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
-    }
-    .player-answer-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.35rem;
     }
     .player-answer-label {
       text-transform: uppercase;
       font-size: 0.7rem;
       letter-spacing: 0.1em;
       color: #6ee7b7;
+      margin-bottom: 0.2rem;
       font-weight: 800;
-    }
-    .player-alltime-badge {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: var(--cyan);
-      font-size: 0.75rem;
-      font-weight: 900;
-      padding: 0.2rem 0.6rem;
-      border-radius: 9999px;
     }
     .player-answer-text {
       font-size: 1.25rem;
@@ -850,12 +723,11 @@
   </style>
 </head>
 <body>
-
-  <!-- ANIMATED FULLSCREEN VICTIM SABOTAGE OVERLAYS -->
+  <!-- SABOTAGE VISUAL EFFECT OVERLAY -->
   <div id="sabotage-overlay" class="sabotage-overlay hidden">
-    <div id="sab-anim-target" class="ink-blot-shape">🦑</div>
-    <h2 id="sab-overlay-title" style="color: #f8fafc; font-size: 1.4rem; margin: 0; font-weight: 900; text-shadow: 0 0 15px rgba(0,0,0,0.8);">INCOMING SABOTAGE!</h2>
-    <p id="sab-overlay-desc" style="color: #cbd5e1; font-size: 0.95rem; margin-top: 0.5rem; font-weight: 700;">Screen interference active!</p>
+    <div style="font-size: 2.2rem; margin-bottom: 0.5rem;" id="sab-overlay-icon">⚠️</div>
+    <h2 id="sab-overlay-title" style="color: #f8fafc; font-size: 1.3rem; margin: 0;">Incoming Sabotage!</h2>
+    <p id="sab-overlay-desc" style="color: #cbd5e1; font-size: 0.9rem; margin-top: 0.4rem;">Screen interference active...</p>
   </div>
 
   <div class="container">
@@ -923,6 +795,7 @@
 
         <select id="lobby-category-select" class="filter-select">
           <option value="all" selected>All Categories (Overall)</option>
+          <option value="christmas">Christmas Trivia</option>
           <option value="bible">Bible Trivia</option>
           <option value="food">Snacks & Fast Food</option>
           <option value="superhero">Superheroes & Sci-Fi</option>
@@ -964,53 +837,18 @@
       <div id="options-container" class="options-grid"></div>
       <p id="status-message" class="badge hidden" style="margin-top:0.4rem; padding:0.5rem; text-align:center; background:rgba(16, 185, 129, 0.2); border-color:var(--green); color:#6ee7b7;">✓ Answer Locked In!</p>
 
-      <!-- UNDERDOG SABOTAGES & POWERUPS DOCK -->
-      <div id="powerup-dock" class="powerup-dock hidden">
-        <div class="powerup-dock-header">
-          <div class="powerup-dock-title">
-            <span>⚡ Energy Powers</span>
-          </div>
-          <span id="energy-meter-label" class="energy-meter">⚡ 0/3 Energy</span>
+      <!-- SABOTAGE LAUNCH PANEL -->
+      <div id="sabotage-panel" class="sabotage-panel hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:900; color:#c084fc; text-transform:uppercase;">
+          <span>⚡ Underdog Sabotage</span>
+          <span id="sabotage-energy-label">Energy: 0/3</span>
         </div>
-        <div class="powerup-buttons-grid">
-          <!-- DEFENSIVE SHIELD (Available to all, including 1st place) -->
-          <button id="btn-shield" class="btn-powerup shield-btn" onclick="activateShield()">
-            <span class="powerup-icon" id="shield-icon">🛡️</span>
-            <span id="shield-label">Deploy Shield</span>
-            <span class="powerup-cost">2⚡ Cost</span>
-          </button>
-          <!-- AUDIENCE LIFELINE -->
-          <button id="btn-lifeline" class="btn-powerup lifeline-btn" onclick="useLifeline()">
-            <span class="powerup-icon">📊</span>
-            <span>Ask Room</span>
-            <span class="powerup-cost">2⚡ Cost</span>
-          </button>
-          <!-- INVERTED SCREEN SABOTAGE (Target #2 or #1) -->
-          <button id="btn-sab-invert" class="btn-powerup" onclick="launchSabotage(2, 'invert')">
-            <span class="powerup-icon">🪞</span>
-            <span>Flip #2 Screen</span>
-            <span class="powerup-cost">2⚡ Cost</span>
-          </button>
-          <!-- INK SABOTAGE (Target #1) -->
-          <button id="btn-sab-ink" class="btn-powerup" onclick="launchSabotage(1, 'ink')">
-            <span class="powerup-icon">🦑</span>
-            <span>Ink #1</span>
-            <span class="powerup-cost">3⚡ Cost</span>
-          </button>
-          <!-- SHUFFLE SABOTAGE (Target #3) -->
-          <button id="btn-sab-shuffler" class="btn-powerup" onclick="launchSabotage(3, 'shuffler')">
-            <span class="powerup-icon">🔀</span>
-            <span>Shuffle #3</span>
-            <span class="powerup-cost">1⚡ Cost</span>
-          </button>
-          <!-- STATIC JAM SABOTAGE (Target #2) -->
-          <button id="btn-sab-static" class="btn-powerup" onclick="launchSabotage(2, 'static')">
-            <span class="powerup-icon">⚡</span>
-            <span>Jam #2</span>
-            <span class="powerup-cost">2⚡ Cost</span>
-          </button>
+        <div class="sabotage-btns">
+          <button class="sab-btn" onclick="launchSabotage(1, 'ink')">Ink #1 (3⚡)</button>
+          <button class="sab-btn" onclick="launchSabotage(2, 'static')">Jam #2 (2⚡)</button>
+          <button class="sab-btn" onclick="launchSabotage(3, 'shuffler')">Shuffle #3 (1⚡)</button>
         </div>
-        <div id="powerup-feedback"></div>
+        <div id="sabotage-feedback" style="font-size:0.7rem; color:#f43f5e; margin-top:4px; min-height:1rem;"></div>
       </div>
     </div>
 
@@ -1082,10 +920,7 @@
       </button>
 
       <div class="player-answer-reveal" id="answer-reveal-wrapper">
-        <div class="player-answer-top-row">
-          <span class="player-answer-label">Correct Answer</span>
-          <span id="player-alltime-badge" class="player-alltime-badge">🎯 --% All-Time</span>
-        </div>
+        <div class="player-answer-label">Correct Answer</div>
         <div id="player-correct-answer" class="player-answer-text">---</div>
       </div>
 
@@ -1112,6 +947,7 @@
 
         <select id="postgame-category-select" class="filter-select">
           <option value="all" selected>All Categories (Overall)</option>
+          <option value="christmas">Christmas Trivia</option>
           <option value="bible">Bible Trivia</option>
           <option value="food">Snacks & Fast Food</option>
           <option value="superhero">Superheroes & Sci-Fi</option>
@@ -1195,8 +1031,8 @@
     let lastReceiptText = '';
     let activeModalBadge = null;
     let currentSabotageEnergy = 0;
-    let myLiveRank = 999;
-    let myShieldActive = false;
+    let sabotageEnabled = true;
+    let myCurrentRank = null;
 
     const urlParams = new URLSearchParams(window.location.search);
     const assignedRoomCode = (urlParams.get('room') || 'ROOM1').trim().toUpperCase();
@@ -1274,7 +1110,7 @@
       const allDefs = Object.values(ACHIEVEMENTS_DEF);
       let unlockedCount = 0;
 
-      allDefs.forEach((badge) => {
+      allDefs.forEach(badge => {
         const isUnlocked = playerAchievements.includes(badge.name);
         if (isUnlocked) unlockedCount++;
         const isEquipped = equippedBadge === badge.icon;
@@ -1329,7 +1165,6 @@
     const playerRankDisplay = document.getElementById('player-rank-display');
     const playerDeltaDisplay = document.getElementById('player-delta-display');
     const playerCorrectAnswer = document.getElementById('player-correct-answer');
-    const playerAlltimeBadge = document.getElementById('player-alltime-badge');
     const answerRevealWrapper = document.getElementById('answer-reveal-wrapper');
     const playerPodiumArea = document.getElementById('player-podium-area');
     const leaderboardList = document.getElementById('leaderboard-list');
@@ -1347,22 +1182,10 @@
     const btnCopyReceipt = document.getElementById('btn-copy-receipt');
     const btnReturnLobby = document.getElementById('btn-return-lobby');
 
-    const powerupDock = document.getElementById('powerup-dock');
-    const energyMeterLabel = document.getElementById('energy-meter-label');
-    const powerupFeedback = document.getElementById('powerup-feedback');
+    const sabotagePanel = document.getElementById('sabotage-panel');
+    const sabotageEnergyLabel = document.getElementById('sabotage-energy-label');
+    const sabotageFeedback = document.getElementById('sabotage-feedback');
     const sabotageOverlay = document.getElementById('sabotage-overlay');
-    const sabAnimTarget = document.getElementById('sab-anim-target');
-    const sabOverlayTitle = document.getElementById('sab-overlay-title');
-    const sabOverlayDesc = document.getElementById('sab-overlay-desc');
-
-    const btnShield = document.getElementById('btn-shield');
-    const shieldIcon = document.getElementById('shield-icon');
-    const shieldLabel = document.getElementById('shield-label');
-    const btnLifeline = document.getElementById('btn-lifeline');
-    const btnSabInvert = document.getElementById('btn-sab-invert');
-    const btnSabInk = document.getElementById('btn-sab-ink');
-    const btnSabShuffler = document.getElementById('btn-sab-shuffler');
-    const btnSabStatic = document.getElementById('btn-sab-static');
 
     const milestoneText = document.getElementById('milestone-text');
     const milestoneLeaderboardList = document.getElementById('milestone-leaderboard-list');
@@ -1460,7 +1283,6 @@
 
     btnReturnLobby.addEventListener('click', () => {
       clearBodyFlashes();
-      document.body.classList.remove('screen-inverted');
       resultsScreen.classList.add('hidden');
       gameScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
@@ -1512,173 +1334,76 @@
       loadLobbyLeaderboards();
     });
 
-    /* =========================================================
-       POWERUPS & SABOTAGES DOCK LOGIC
-    ========================================================= */
-    function updatePowerupsUI() {
-      if (!powerupDock) return;
-      energyMeterLabel.textContent = `⚡ ${currentSabotageEnergy}/3 Energy`;
-
-      // Dock opens if player has at least 1 energy
+    function updateSabotageEnergyUI() {
+      if (!sabotagePanel) return;
+      if (!sabotageEnabled || myCurrentRank === 1) {
+        sabotagePanel.classList.add('hidden');
+        return;
+      }
+      sabotageEnergyLabel.textContent = `Energy: ${currentSabotageEnergy}/3`;
       if (currentSabotageEnergy > 0) {
-        powerupDock.classList.remove('hidden');
+        sabotagePanel.classList.remove('hidden');
       } else {
-        powerupDock.classList.add('hidden');
+        sabotagePanel.classList.add('hidden');
       }
-
-      // Defensive Shield status
-      if (myShieldActive) {
-        btnShield.classList.add('active-shield');
-        shieldIcon.textContent = '🛡️✨';
-        shieldLabel.textContent = 'Shield Active!';
-        btnShield.disabled = true;
-      } else {
-        btnShield.classList.remove('active-shield');
-        shieldIcon.textContent = '🛡️';
-        shieldLabel.textContent = 'Deploy Shield';
-        btnShield.disabled = currentSabotageEnergy < 2;
-      }
-
-      // Audience Lifeline
-      btnLifeline.disabled = currentSabotageEnergy < 2 || selectedAnswer !== null;
-
-      // Offensive sabotages - 1st place cannot launch offensive sabotages
-      const isUnderdog = myLiveRank > 1;
-
-      btnSabInvert.disabled = !isUnderdog || currentSabotageEnergy < 2;
-      btnSabInk.disabled = !isUnderdog || currentSabotageEnergy < 3;
-      btnSabShuffler.disabled = !isUnderdog || currentSabotageEnergy < 1;
-      btnSabStatic.disabled = !isUnderdog || currentSabotageEnergy < 2;
     }
 
-    window.activateShield = function() {
-      powerupFeedback.textContent = '';
-      socket.emit('player:activate_shield');
-      haptic([30, 40]);
-    };
-
-    socket.on('shield:activated', (data) => {
-      currentSabotageEnergy = data.remainingEnergy;
-      myShieldActive = true;
-      updatePowerupsUI();
-      powerupFeedback.style.color = '#34d399';
-      powerupFeedback.textContent = '✓ Shield Activated! Next attack will be reflected.';
-      haptic([50, 100]);
-    });
-
-    window.useLifeline = function() {
-      powerupFeedback.textContent = '';
-      socket.emit('player:use_lifeline');
-      haptic(40);
-    };
-
-    socket.on('lifeline:result', (data) => {
-      currentSabotageEnergy = data.remainingEnergy;
-      updatePowerupsUI();
-      powerupFeedback.style.color = '#38bdf8';
-      powerupFeedback.textContent = `✓ Room Consensus Revealed (${data.totalVotes} votes cast)!`;
-
-      // Render percentage badges inside each answer choice button
-      const btns = optionsContainer.querySelectorAll('.option-btn');
-      btns.forEach((btn, idx) => {
-        const pct = data.percentages[idx] || 0;
-        let pctTag = btn.querySelector('.lifeline-pct');
-        if (!pctTag) {
-          pctTag = document.createElement('span');
-          pctTag.className = 'lifeline-pct';
-          btn.appendChild(pctTag);
-        }
-        pctTag.textContent = `${pct}% Room`;
-      });
-      haptic([40, 80]);
-    });
-
     window.launchSabotage = function(targetRank, sabotageType) {
-      powerupFeedback.textContent = '';
+      if (!sabotageEnabled) return;
+      sabotageFeedback.textContent = '';
       socket.emit('player:launch_sabotage', { targetRank, sabotageType });
-      haptic(35);
     };
 
     socket.on('sabotage:success', (data) => {
       currentSabotageEnergy = data.remainingEnergy;
-      updatePowerupsUI();
-      powerupFeedback.style.color = '#34d399';
-      powerupFeedback.textContent = `✓ Hit #${data.targetRank} (${data.targetName})!`;
-      haptic([40, 50, 40]);
+      updateSabotageEnergyUI();
+      sabotageFeedback.style.color = '#34d399';
+      sabotageFeedback.textContent = `✓ Sabotage launched against ${data.targetName}!`;
+      haptic([40, 40]);
     });
 
     socket.on('sabotage:error', (msg) => {
-      powerupFeedback.style.color = '#f87171';
-      powerupFeedback.textContent = msg;
-      haptic(120);
+      sabotageFeedback.style.color = '#f43f5e';
+      sabotageFeedback.textContent = msg;
+      haptic(100);
     });
 
-    /* SHIELD REFLECT DEFENSE TRIGGER */
-    socket.on('shield:reflected', (data) => {
-      myShieldActive = false;
-      updatePowerupsUI();
-      haptic([100, 100, 200]);
-
-      sabotageOverlay.className = 'sabotage-overlay shield-reflect';
-      sabAnimTarget.textContent = '🛡️️💥';
-      sabOverlayTitle.textContent = 'SHIELD REFLECTED ATTACK!';
-      sabOverlayDesc.textContent = `Deflected ${data.attackerName}'s ${data.sabotageType} attack right back at them!`;
-
-      sabotageOverlay.classList.remove('hidden');
-      setTimeout(() => {
-        sabotageOverlay.classList.add('hidden');
-      }, 3200);
-    });
-
-    /* ANIMATED VICTIM SABOTAGE SUITE */
     socket.on('game:incoming_sabotage', (data) => {
-      haptic([100, 60, 100, 60, 250]);
+      if (!sabotageEnabled) return;
+      haptic([100, 50, 100, 50, 200]);
       sabotageOverlay.className = 'sabotage-overlay';
 
+      const titleEl = document.getElementById('sab-overlay-title');
+      const descEl = document.getElementById('sab-overlay-desc');
+      const iconEl = document.getElementById('sab-overlay-icon');
+
       if (data.sabotageType === 'ink') {
-        sabotageOverlay.classList.add('ink-splatter');
-        sabAnimTarget.textContent = '🦑';
-        sabOverlayTitle.textContent = `INKED BY ${data.attackerName.toUpperCase()}!`;
-        sabOverlayDesc.textContent = 'Your screen is covered in squid ink!';
-      } else if (data.sabotageType === 'invert') {
-        sabotageOverlay.classList.add('invert-glitch');
-        sabAnimTarget.textContent = '🪞';
-        sabOverlayTitle.textContent = `SCREEN FLIPPED!`;
-        sabOverlayDesc.textContent = `${data.attackerName} flipped your screen controls horizontally!`;
-
-        // Invert viewport
-        document.body.classList.add('screen-inverted');
-        setTimeout(() => {
-          document.body.classList.remove('screen-inverted');
-        }, 6000);
+        sabotageOverlay.classList.add('ink-splash');
+        iconEl.textContent = '🦑';
+        titleEl.textContent = `Inked by ${data.attackerName}!`;
+        descEl.textContent = 'Screen blurred for 3 seconds!';
+        sabotageOverlay.classList.remove('hidden');
+        setTimeout(() => { sabotageOverlay.classList.add('hidden'); }, 3000);
       } else if (data.sabotageType === 'static') {
-        sabotageOverlay.classList.add('static-emp');
-        sabAnimTarget.textContent = '⚡';
-        sabOverlayTitle.textContent = `STATIC EMP BLAST!`;
-        sabOverlayDesc.textContent = `${data.attackerName} jammed your signal!`;
-      } else if (data.sabotageType === 'shuffler') {
-        sabotageOverlay.classList.add('invert-glitch');
-        sabAnimTarget.textContent = '🔀';
-        sabOverlayTitle.textContent = `BUTTONS SCRAMBLED!`;
-        sabOverlayDesc.textContent = `${data.attackerName} randomized your answer choices!`;
-
-        // Physical DOM button scramble
+        sabotageOverlay.classList.add('static-jam');
+        iconEl.textContent = '⚡';
+        titleEl.textContent = `Signal Jammed by ${data.attackerName}!`;
+        descEl.textContent = 'Static interference active!';
+        sabotageOverlay.classList.remove('hidden');
+        setTimeout(() => { sabotageOverlay.classList.add('hidden'); }, 2500);
+      } else {
         const btns = Array.from(optionsContainer.children);
         for (let i = btns.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           optionsContainer.appendChild(btns[j]);
         }
+        sabotageFeedback.style.color = '#f59e0b';
+        sabotageFeedback.textContent = `🔀 Pads shuffled by ${data.attackerName}!`;
       }
-
-      sabotageOverlay.classList.remove('hidden');
-      setTimeout(() => {
-        sabotageOverlay.classList.add('hidden');
-      }, 3400);
     });
 
     socket.on('game:new_question', (data) => {
       clearBodyFlashes();
-      document.body.classList.remove('screen-inverted');
       selectedAnswer = null;
       lobbyScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
@@ -1694,18 +1419,17 @@
       reactionTimePill.classList.add('hidden');
       streakBanner.classList.add('hidden');
       sabotageOverlay.classList.add('hidden');
+      sabotageFeedback.textContent = '';
       gameScreen.classList.remove('hidden');
 
-      if (data.myRank !== undefined) {
-        myLiveRank = data.myRank;
+      sabotageEnabled = data.sabotageEnabled !== false;
+      if (typeof data.myRank === 'number') {
+        myCurrentRank = data.myRank;
       }
       if (data.sabotageEnergy !== undefined) {
         currentSabotageEnergy = data.sabotageEnergy;
       }
-      if (data.hasShield !== undefined) {
-        myShieldActive = !!data.hasShield;
-      }
-      updatePowerupsUI();
+      updateSabotageEnergyUI();
 
       categoryBadge.textContent = `${data.category} (${data.questionNumber}/${data.totalQuestions})`;
       timerDisplay.textContent = data.timeLeft;
@@ -1732,7 +1456,6 @@
           btn.classList.add('selected');
           Array.from(optionsContainer.children).forEach(b => b.disabled = true);
           statusMessage.classList.remove('hidden');
-          updatePowerupsUI();
           socket.emit('player:submit_answer', index);
         });
         optionsContainer.appendChild(btn);
@@ -1760,24 +1483,16 @@
       btnReturnLobby.classList.add('hidden');
       sabotageOverlay.classList.add('hidden');
 
-      if (data.myRank !== null && data.myRank !== undefined) {
-        myLiveRank = data.myRank;
-        playerRankDisplay.textContent = `#${data.myRank}`;
-      }
       if (data.sabotageEnergy !== undefined) {
         currentSabotageEnergy = data.sabotageEnergy;
       }
-      if (data.hasShield !== undefined) {
-        myShieldActive = !!data.hasShield;
+      if (typeof data.myRank === 'number') {
+        myCurrentRank = data.myRank;
       }
 
       resultsHeading.textContent = "Round Results";
       playerCorrectAnswer.textContent = data.correctAnswerText;
-
-      // Render All-Time Global Accuracy Badge
-      const allTimeAcc = data.allTimeAccuracy !== undefined ? data.allTimeAccuracy : 0;
-      const allTimeTotal = data.allTimeTotal !== undefined ? data.allTimeTotal : 0;
-      playerAlltimeBadge.textContent = `🎯 ${allTimeAcc}% All-Time (${allTimeTotal} answers)`;
+      if (data.myRank) playerRankDisplay.textContent = `#${data.myRank}`;
 
       if (data.myReactionTime !== null && data.myReactionTime !== undefined) {
         reactionTimePill.textContent = `⏱ Locked in: ${data.myReactionTime}s`;
@@ -1836,11 +1551,11 @@
 
     socket.on('game:over', (data) => {
       clearBodyFlashes();
-      document.body.classList.remove('screen-inverted');
       gameScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
       resultsScreen.classList.remove('hidden');
       sabotageOverlay.classList.add('hidden');
+      myCurrentRank = null;
 
       resultsHeading.textContent = "Match Complete!";
       answerRevealWrapper.classList.add('hidden');
