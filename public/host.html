@@ -27,7 +27,7 @@
       margin: 0;
       padding: 0;
       background-color: var(--bg-dark);
-      background: 
+      background:
         radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 45%),
         radial-gradient(circle at 82% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 45%),
         radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.05) 0%, transparent 60%),
@@ -104,7 +104,7 @@
     #login-error { color: var(--red); font-size: 0.85rem; font-weight: 800; margin-top: 0.75rem; min-height: 1.2rem; }
 
     #host-main-wrapper { display: none; width: 100%; min-height: 100vh; }
-    
+
     .lobby-stage-container {
       max-width: 1200px;
       margin: 0 auto;
@@ -208,7 +208,7 @@
     .control-deck {
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.75rem;
     }
     .deck-group label {
       display: block;
@@ -243,42 +243,7 @@
       box-sizing: border-box;
       position: relative;
     }
-
-    /* HOST TV SABOTAGE & REFLECT ALERT BANNER */
-    #host-sabotage-banner {
-      position: absolute;
-      top: 1.5rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(-130%);
-      background: linear-gradient(135deg, rgba(88, 28, 135, 0.95), rgba(15, 23, 42, 0.98));
-      border: 2px solid #c084fc;
-      border-radius: 9999px;
-      padding: 0.85rem 2.25rem;
-      box-shadow: 0 10px 35px rgba(168, 85, 247, 0.5), 0 0 25px rgba(192, 132, 252, 0.4);
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      z-index: 9999;
-      pointer-events: none;
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s;
-    }
-    #host-sabotage-banner.visible {
-      transform: translateX(-50%) translateY(0);
-    }
-    #host-sabotage-banner.reflected {
-      background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(15, 23, 42, 0.98));
-      border-color: #10b981;
-      box-shadow: 0 10px 35px rgba(16, 185, 129, 0.5), 0 0 25px rgba(16, 185, 129, 0.4);
-    }
-    .sab-banner-icon { font-size: 2rem; animation: pulseAlert 0.8s infinite alternate; }
-    @keyframes pulseAlert {
-      from { transform: scale(1); }
-      to { transform: scale(1.15) rotate(5deg); }
-    }
-    .sab-banner-content { display: flex; flex-direction: column; }
-    .sab-banner-title { font-size: 0.8rem; font-weight: 900; color: #facc15; text-transform: uppercase; letter-spacing: 0.08em; }
-    .reflected .sab-banner-title { color: #6ee7b7; }
-    .sab-banner-text { font-size: 1.25rem; font-weight: 900; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+    .tv-broadcast-screen.hidden { display: none !important; }
 
     .top-bar-controls {
       display: flex;
@@ -299,7 +264,7 @@
       letter-spacing: 0.04em;
       box-shadow: 0 0 16px var(--cyan-glow);
     }
-    .top-toggles { display: flex; gap: 0.6rem; align-items: center; }
+    .top-toggles { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
     .toggle-pill {
       background: rgba(30, 41, 59, 0.8);
       backdrop-filter: blur(8px);
@@ -362,9 +327,9 @@
       transition: width 1s linear, background 0.4s ease-out;
       box-shadow: 0 0 18px rgba(56, 189, 248, 0.65);
     }
-    .timer-meter-bar.warning { 
-      background: linear-gradient(90deg, #d97706, #f59e0b); 
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.7); 
+    .timer-meter-bar.warning {
+      background: linear-gradient(90deg, #d97706, #f59e0b);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.7);
     }
     .timer-meter-bar.danger {
       background: linear-gradient(90deg, #dc2626, #ef4444);
@@ -498,22 +463,7 @@
       margin-bottom: 0.85rem;
       box-shadow: 0 10px 28px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
-    .answer-reveal-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
     .answer-reveal-label { font-size: 0.75rem; text-transform: uppercase; color: #6ee7b7; font-weight: 900; letter-spacing: 0.06em; }
-    .alltime-accuracy-badge {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-      color: var(--cyan);
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 0.25rem 0.75rem;
-      border-radius: 9999px;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
-    }
     .answer-reveal-text { font-size: 1.85rem; font-weight: 900; color: #fff; margin-top: 0.25rem; }
 
     .spotlights-container {
@@ -748,25 +698,25 @@
       font-weight: 900;
       color: #070b14;
     }
-    .first .podium-step { 
-      height: 120px; 
-      background: linear-gradient(180deg, #facc15, #ca8a04); 
-      border: 2px solid #fef08a; 
-      border-bottom: none; 
-      box-shadow: 0 0 35px rgba(250, 204, 21, 0.55), inset 0 2px 0 rgba(255,255,255,0.4); 
+    .first .podium-step {
+      height: 120px;
+      background: linear-gradient(180deg, #facc15, #ca8a04);
+      border: 2px solid #fef08a;
+      border-bottom: none;
+      box-shadow: 0 0 35px rgba(250, 204, 21, 0.55), inset 0 2px 0 rgba(255,255,255,0.4);
     }
-    .second .podium-step { 
-      height: 85px; 
-      background: linear-gradient(180deg, #cbd5e1, #64748b); 
-      border: 2px solid #f1f5f9; 
-      border-bottom: none; 
+    .second .podium-step {
+      height: 85px;
+      background: linear-gradient(180deg, #cbd5e1, #64748b);
+      border: 2px solid #f1f5f9;
+      border-bottom: none;
       box-shadow: 0 0 20px rgba(203, 213, 225, 0.3);
     }
-    .third .podium-step { 
-      height: 60px; 
-      background: linear-gradient(180deg, #fdba74, #c2410c); 
-      border: 2px solid #fed7aa; 
-      border-bottom: none; 
+    .third .podium-step {
+      height: 60px;
+      background: linear-gradient(180deg, #fdba74, #c2410c);
+      border: 2px solid #fed7aa;
+      border-bottom: none;
       box-shadow: 0 0 20px rgba(253, 186, 116, 0.3);
     }
 
@@ -821,10 +771,10 @@
       font-weight: 800;
       transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    .sub-chip.answered { 
-      background: rgba(16, 185, 129, 0.25); 
-      border-color: var(--green); 
-      color: #6ee7b7; 
+    .sub-chip.answered {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--green);
+      color: #6ee7b7;
       box-shadow: 0 0 10px rgba(16, 185, 129, 0.35);
       transform: scale(1.04);
     }
@@ -859,15 +809,6 @@
   </div>
 
   <div id="host-main-wrapper">
-    
-    <!-- TV PRESENTATION SABOTAGE & REFLECT ALERT BANNER -->
-    <div id="host-sabotage-banner">
-      <div class="sab-banner-icon" id="sab-host-icon">⚡</div>
-      <div class="sab-banner-content">
-        <span class="sab-banner-title" id="sab-host-title">Underdog Strike Detected</span>
-        <span class="sab-banner-text" id="sab-host-text">Attacker deployed a sabotage!</span>
-      </div>
-    </div>
 
     <!-- PRE-GAME LOBBY STAGE -->
     <div id="host-lobby-view" class="lobby-stage-container">
@@ -877,6 +818,7 @@
           <button id="btn-reset-leaderboards" class="btn-reset-leaderboards">⚠️ Reset Leaderboards</button>
           <button id="btn-toggle-sound" class="toggle-pill">🔊 Sound: ON</button>
           <button id="btn-toggle-autopilot" class="toggle-pill">⚡ Auto-Pilot: ON</button>
+          <button id="btn-toggle-sabotage" class="toggle-pill">⚡ Sabotages: ON</button>
         </div>
       </div>
 
@@ -888,7 +830,7 @@
       <!-- MAIN LOBBY CONTAINER -->
       <div id="host-lobby">
         <div class="lobby-broadcast-grid">
-          
+
           <!-- LEFT: LIVE TV STAGE -->
           <div class="lobby-stage-card">
             <div class="join-hero-box">
@@ -936,6 +878,7 @@
                   <label>Category</label>
                   <select id="category-select">
                     <option value="all" selected>Mixed (All Categories)</option>
+                    <option value="christmas">Christmas Trivia (Classic & Biblical)</option>
                     <option value="bible">Bible Trivia Only</option>
                     <option value="food">Snacks & Fast Food</option>
                     <option value="superhero">Superheroes & Sci-Fi</option>
@@ -983,7 +926,7 @@
 
             <div style="margin-top: 1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
               <button id="btn-start" style="width:100%; background: linear-gradient(135deg, #059669, var(--green)); color: #fff; font-size: 1.15rem; font-weight: 900; border: none; padding: 0.9rem; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); text-transform: uppercase; letter-spacing: 0.05em;">▶ Launch Game on TV</button>
-              
+
               <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
                 <button id="btn-start-demo-5" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);">🤖 Demo 5 Bots</button>
                 <button id="btn-start-demo-50" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color: #070b14; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);">⚡ Mega Demo (50 Bots)</button>
@@ -1013,6 +956,7 @@
             </select>
             <select id="hall-category-select" style="background:#070b14; color:var(--cyan); border:1.5px solid #475569; padding:8px 14px; border-radius:8px; font-weight:800;">
               <option value="all" selected>All Categories</option>
+              <option value="christmas">Christmas Trivia</option>
               <option value="bible">Bible Trivia</option>
               <option value="food">Snacks & Fast Food</option>
               <option value="superhero">Superheroes & Sci-Fi</option>
@@ -1075,10 +1019,7 @@
       <div class="tv-results-split">
         <div class="tv-results-left">
           <div class="answer-reveal-box">
-            <div class="answer-reveal-top-row">
-              <span class="answer-reveal-label">Correct Answer</span>
-              <span id="host-alltime-badge" class="alltime-accuracy-badge">🎯 --% All-Time Accuracy</span>
-            </div>
+            <div class="answer-reveal-label">Correct Answer</div>
             <div id="host-correct-answer" class="answer-reveal-text">---</div>
           </div>
 
@@ -1195,7 +1136,7 @@
           </div>
 
           <div id="auto-start-banner" class="hidden" style="background: rgba(16, 185, 129, 0.22); backdrop-filter: blur(14px); border: 2px solid var(--green); color: #6ee7b7; padding: 0.65rem 1.4rem; border-radius: 12px; margin-top: 0.5rem; font-weight: 900; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);">
-            <span>⏳ Next Match (<span id="auto-next-cat-label" style="color:#fff;">BIBLE</span>) starts in <strong id="auto-start-timer" style="color:var(--gold); font-size:1.2rem;">10</strong>s...</span>
+            <span>⏳ Next Match (<span id="auto-next-cat-label" style="color:#fff;">CHRISTMAS</span>) starts in <strong id="auto-start-timer" style="color:var(--gold); font-size:1.2rem;">10</strong>s...</span>
             <button onclick="cancelAutoStart()" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:800;">Cancel</button>
           </div>
         </div>
@@ -1242,6 +1183,7 @@
     let audioCtx = null;
     let isSoundMuted = false;
     let isAutoPilot = true;
+    let sabotageEnabled = true;
     let matchQuestionStats = [];
     let lastCompletedMatchData = null;
 
@@ -1303,27 +1245,6 @@
       });
     }
 
-    function playSabotageAlertSound(isReflected = false) {
-      if (isSoundMuted || !audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      if (isReflected) {
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.25);
-      } else {
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(320, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.35);
-      }
-      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 0.35);
-    }
-
     const btnToggleSound = document.getElementById('btn-toggle-sound');
     btnToggleSound.addEventListener('click', () => {
       initAudio();
@@ -1337,6 +1258,13 @@
       isAutoPilot = !isAutoPilot;
       btnToggleAutoPilot.textContent = isAutoPilot ? '⚡ Auto-Pilot: ON' : '⏸ Auto-Pilot: OFF';
       btnToggleAutoPilot.classList.toggle('off', !isAutoPilot);
+    });
+
+    const btnToggleSabotage = document.getElementById('btn-toggle-sabotage');
+    btnToggleSabotage.addEventListener('click', () => {
+      sabotageEnabled = !sabotageEnabled;
+      btnToggleSabotage.textContent = sabotageEnabled ? '⚡ Sabotages: ON' : '🛡️ Sabotages: OFF';
+      btnToggleSabotage.classList.toggle('off', !sabotageEnabled);
     });
 
     const btnResetLeaderboards = document.getElementById('btn-reset-leaderboards');
@@ -1385,13 +1313,14 @@
     }
 
     const PLAYLIST_CATEGORIES = [
-      'bible', 
-      'food', 
-      'superhero', 
-      'sports', 
-      'factorcap', 
-      'disney', 
-      'movie', 
+      'christmas',
+      'bible',
+      'food',
+      'superhero',
+      'sports',
+      'factorcap',
+      'disney',
+      'movie',
       'music'
     ];
     let currentPlaylistIndex = 0;
@@ -1410,11 +1339,6 @@
     const resultsQrcodeContainer = document.getElementById("results-qrcode");
     const timerBar = document.getElementById('timer-bar');
     const hostQuestionCard = document.getElementById('host-question-card');
-    const hostSabotageBanner = document.getElementById('host-sabotage-banner');
-    const sabHostIcon = document.getElementById('sab-host-icon');
-    const sabHostTitle = document.getElementById('sab-host-title');
-    const sabHostText = document.getElementById('sab-host-text');
-    const hostAlltimeBadge = document.getElementById('host-alltime-badge');
 
     function renderQRCode(roomCode) {
       const joinUrl = `${window.location.origin}/?room=${roomCode}`;
@@ -1423,18 +1347,14 @@
         qrcodeContainer.innerHTML = '';
         try {
           new QRCode(qrcodeContainer, { text: joinUrl, width: 220, height: 220, colorDark: "#38bdf8", colorLight: "#070b14" });
-        } catch (e) {
-          console.warn('Lobby QR render delayed:', e);
-        }
+        } catch (e) {}
       }
 
       if (resultsQrcodeContainer) {
         resultsQrcodeContainer.innerHTML = '';
         try {
           new QRCode(resultsQrcodeContainer, { text: joinUrl, width: 175, height: 175, colorDark: "#000000", colorLight: "#ffffff" });
-        } catch (e) {
-          console.warn('Results QR render delayed:', e);
-        }
+        } catch (e) {}
       }
 
       const displayName = ROOM_NAMES[roomCode] || roomCode;
@@ -1566,7 +1486,7 @@
     const resultsScrollContainer = document.getElementById('results-scroll-container');
     const milestoneScrollContainer = document.getElementById('milestone-scroll-container');
     const hostMilestoneLeaderboard = document.getElementById('host-milestone-leaderboard');
-    
+
     const gameoverScrollContainer = document.getElementById('gameover-scroll-container');
     const hostGameoverLeaderboard = document.getElementById('host-gameover-leaderboard');
     const finalTotalPlayersLabel = document.getElementById('final-total-players-label');
@@ -1594,17 +1514,9 @@
     const autoStartTimer = document.getElementById('auto-start-timer');
     const autoNextCatLabel = document.getElementById('auto-next-cat-label');
 
-    btnStart.addEventListener('click', () => {
-      launchMatch(false, 0);
-    });
-
-    btnStartDemo5.addEventListener('click', () => {
-      launchMatch(true, 5);
-    });
-
-    btnStartDemo50.addEventListener('click', () => {
-      launchMatch(true, 50);
-    });
+    btnStart.addEventListener('click', () => launchMatch(false, 0));
+    btnStartDemo5.addEventListener('click', () => launchMatch(true, 5));
+    btnStartDemo50.addEventListener('click', () => launchMatch(true, 50));
 
     function launchMatch(isDemo = false, botCount = 0) {
       cancelAutoStart();
@@ -1620,7 +1532,8 @@
         difficulty: difficultySelect.value,
         count: questionCountSelect.value,
         isDemo: isDemo,
-        botCount: botCount
+        botCount: botCount,
+        sabotageEnabled: sabotageEnabled
       });
     }
 
@@ -1650,6 +1563,7 @@
       activeMatchCategory = nextCategory;
 
       const catDisplayMap = {
+        'christmas': 'CHRISTMAS TRIVIA',
         'bible': 'BIBLE TRIVIA',
         'food': 'SNACKS & FAST FOOD',
         'superhero': 'SUPERHEROES & SCI-FI',
@@ -1681,7 +1595,8 @@
           category: nextCategory,
           difficulty: difficultySelect.value,
           count: questionCountSelect.value,
-          isDemo: false
+          isDemo: false,
+          sabotageEnabled: sabotageEnabled
         });
       }, 10000);
     }
@@ -1714,43 +1629,6 @@
       }
     };
 
-    // HOST TV SABOTAGE & SHIELD REFLECT BANNER
-    let sabBannerTimeout = null;
-    socket.on('game:sabotage_banner', (data) => {
-      playSabotageAlertSound(data.reflected);
-      if (sabBannerTimeout) clearTimeout(sabBannerTimeout);
-
-      let attackName = 'inked';
-      let icon = '🦑';
-      if (data.sabotageType === 'invert') {
-        attackName = 'flipped the screen of';
-        icon = '🪞';
-      } else if (data.sabotageType === 'static') {
-        attackName = 'jammed';
-        icon = '⚡';
-      } else if (data.sabotageType === 'shuffler') {
-        attackName = 'scrambled';
-        icon = '🔀';
-      }
-
-      if (data.reflected) {
-        hostSabotageBanner.classList.add('reflected');
-        sabHostIcon.textContent = '🛡️';
-        sabHostTitle.textContent = 'DEFENSIVE SHIELD REFLECT!';
-        sabHostText.innerHTML = `<span style="color:#6ee7b7;">${data.attackerBadge || ''}${data.attackerName}</span> deflected the strike back onto <span style="color:#fca5a5;">${data.targetBadge || ''}${data.targetName}</span>!`;
-      } else {
-        hostSabotageBanner.classList.remove('reflected');
-        sabHostIcon.textContent = icon;
-        sabHostTitle.textContent = 'UNDERDOG STRIKE DETECTED';
-        sabHostText.innerHTML = `<span style="color:#c084fc;">${data.attackerBadge || ''}${data.attackerName}</span> ${attackName} <span style="color:#facc15;">#${data.targetRank} (${data.targetBadge || ''}${data.targetName})</span>!`;
-      }
-      
-      hostSabotageBanner.classList.add('visible');
-      sabBannerTimeout = setTimeout(() => {
-        hostSabotageBanner.classList.remove('visible');
-      }, 4500);
-    });
-
     socket.on('game:new_question', (data) => {
       cancelAutoStart();
       stopAllAutoScroll();
@@ -1762,7 +1640,9 @@
       hostGame.classList.remove('hidden');
 
       const catLower = (data.category || '').toLowerCase();
-      if (catLower.includes('bible')) {
+      if (catLower.includes('christmas')) {
+        hostQuestionCard.style.borderColor = '#ef4444';
+      } else if (catLower.includes('bible')) {
         hostQuestionCard.style.borderColor = '#f59e0b';
       } else if (catLower.includes('food')) {
         hostQuestionCard.style.borderColor = '#f97316';
@@ -1812,12 +1692,6 @@
         chip.textContent = `${badgeStr}${p.name}`;
         submissionChipsContainer.appendChild(chip);
       });
-      if (list.length > 30) {
-        const moreChip = document.createElement('div');
-        moreChip.className = 'sub-chip';
-        moreChip.textContent = `+${list.length - 30} more`;
-        submissionChipsContainer.appendChild(moreChip);
-      }
     });
 
     socket.on('game:submission_update', (data) => {
@@ -1863,11 +1737,6 @@
 
       playRevealSound();
       hostCorrectAnswer.textContent = data.correctAnswerText;
-
-      // Update All-Time Global Accuracy Badge
-      const allTimeAcc = data.allTimeAccuracy !== undefined ? data.allTimeAccuracy : 0;
-      const allTimeTotal = data.allTimeTotal !== undefined ? data.allTimeTotal : 0;
-      hostAlltimeBadge.textContent = `🎯 ${allTimeAcc}% All-Time Accuracy (${allTimeTotal} answers logged)`;
 
       const total = data.totalResponders || 0;
       const correctCount = (data.distribution && typeof data.correctAnswer === 'number') ? (data.distribution[data.correctAnswer] || 0) : 0;
