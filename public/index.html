@@ -796,6 +796,7 @@
         <select id="lobby-category-select" class="filter-select">
           <option value="all" selected>All Categories (Overall)</option>
           <option value="christmas">Christmas Trivia</option>
+          <option value="christmas_quotes">Christmas Movie Quotes</option>
           <option value="bible">Bible Trivia</option>
           <option value="food">Snacks & Fast Food</option>
           <option value="superhero">Superheroes & Sci-Fi</option>
@@ -948,6 +949,7 @@
         <select id="postgame-category-select" class="filter-select">
           <option value="all" selected>All Categories (Overall)</option>
           <option value="christmas">Christmas Trivia</option>
+          <option value="christmas_quotes">Christmas Movie Quotes</option>
           <option value="bible">Bible Trivia</option>
           <option value="food">Snacks & Fast Food</option>
           <option value="superhero">Superheroes & Sci-Fi</option>
@@ -984,44 +986,44 @@
 
   <script>
     const ROOM_NAMES = {
-      'ROOM1': 'Fremont Main',
-      'ROOM2': 'Fremont HS',
-      'ROOM3': 'Fremont MS',
-      'ROOM4': 'Tiffin',
-      'ROOM5': 'Sandusky',
-      'ROOM6': 'Northwood'
+      ROOM1: 'Fremont Main',
+      ROOM2: 'Fremont HS',
+      ROOM3: 'Fremont MS',
+      ROOM4: 'Tiffin',
+      ROOM5: 'Sandusky',
+      ROOM6: 'Northwood'
     };
 
     const ACHIEVEMENTS_DEF = {
-      'flawless': { name: 'Flawless Victory', icon: '🎯', desc: 'Answer every question correctly in a match' },
-      'lightning': { name: 'Lightning Fast', icon: '💨', desc: 'Submit a correct answer in under 1.0s' },
-      'elevator': { name: 'The Elevator', icon: '🧗‍♂️', desc: 'Climb 5+ spots during final 3 questions' },
-      'ice': { name: 'Ice in the Veins', icon: '🧊', desc: 'Win match on the very last question' },
-      'lucky': { name: 'Lucky Guess', icon: '🍀', desc: 'Correct answer with <1s remaining' },
-      'speed_demon': { name: 'Speed Demon', icon: '⚡', desc: 'Answer correctly in under 1.5s' },
-      'comeback': { name: 'The Comeback Kid', icon: '🛡️', desc: 'Climb from bottom 50% to top 3' },
-      'brainiac': { name: 'Brainiac', icon: '🧠', desc: 'Answer 3 hard questions correctly in a match' },
-      'sniper': { name: 'Sniper', icon: '🎯', desc: 'Avg reaction <2s with 80%+ accuracy' },
-      'last_hero': { name: 'Last Second Hero', icon: '⏰', desc: 'Correct within final 0.5s three times' },
-      'neck_neck': { name: 'Neck and Neck', icon: '🤝', desc: 'Finish match tied for 1st place' },
-      'clean_sweep': { name: 'Clean Sweep', icon: '🧹', desc: 'Get a correct answer where <20% of room did' },
-      'wave_rider': { name: 'Wave Rider', icon: '🌊', desc: 'Move up/down rank 3+ times and finish Top 3' },
-      'streak_master': { name: 'Streak Master', icon: '🔥', desc: 'Maintain streak across games' },
-      'magma': { name: 'Magma Flow', icon: '🌋', desc: 'Reach a 2.0x streak multiplier (10 streak)' },
-      'wall': { name: 'The Wall', icon: '🧱', desc: 'Maintain active streak for 5 games' },
-      'double_trouble': { name: 'Double Trouble', icon: '💥', desc: 'Earn two streak boosts in one match' },
-      'space_cadet': { name: 'Space Cadet', icon: '🚀', desc: 'Cross 10,000 Career XP' },
-      'snack_master': { name: 'Snack Master', icon: '🍕', desc: 'Cross 30,000 Career XP' },
-      'trailblazer': { name: 'Trailblazer', icon: '🤠', desc: 'Cross 75,000 Career XP' },
-      'speed_racer': { name: 'Speed Racer', icon: '🏎️', desc: 'Cross 175,000 Career XP' },
-      'clever_fox': { name: 'Clever Fox', icon: '🦊', desc: 'Cross 400,000 Career XP' },
-      'monarch': { name: 'Trivia Monarch', icon: '👑', desc: 'Cross 1,000,000 Career XP' },
-      'night_owl': { name: 'Night Owl', icon: '🦉', desc: 'Play a match past 9:00 PM' },
-      'early_bird': { name: 'Early Bird', icon: '🌱', desc: 'Play a match before 10:00 AM' },
-      'marathon': { name: 'Marathon Runner', icon: '🕹️', desc: 'Complete 10 matches in one day' },
-      'high_roller': { name: 'High Roller', icon: '🌟', desc: 'Score over 8,000 points in a single match' },
-      'centurion': { name: 'Centurion', icon: '🏆', desc: 'Complete 100 lifetime matches' },
-      'gold_digger': { name: 'Gold Digger', icon: '🥇', desc: 'Secure 1st place in 5 different matches' }
+      flawless: { name: 'Flawless Victory', icon: '🎯', desc: 'Answer every question correctly in a match' },
+      lightning: { name: 'Lightning Fast', icon: '💨', desc: 'Submit a correct answer in under 1.0s' },
+      elevator: { name: 'The Elevator', icon: '🧗‍♂️', desc: 'Climb 5+ spots during final 3 questions' },
+      ice: { name: 'Ice in the Veins', icon: '🧊', desc: 'Win match on the very last question' },
+      lucky: { name: 'Lucky Guess', icon: '🍀', desc: 'Correct answer with <1s remaining' },
+      speed_demon: { name: 'Speed Demon', icon: '⚡', desc: 'Answer correctly in under 1.5s' },
+      comeback: { name: 'The Comeback Kid', icon: '🛡️', desc: 'Climb from bottom 50% to top 3' },
+      brainiac: { name: 'Brainiac', icon: '🧠', desc: 'Answer 3 hard questions correctly in a match' },
+      sniper: { name: 'Sniper', icon: '🎯', desc: 'Avg reaction <2s with 80%+ accuracy' },
+      last_hero: { name: 'Last Second Hero', icon: '⏰', desc: 'Correct within final 0.5s three times' },
+      neck_neck: { name: 'Neck and Neck', icon: '🤝', desc: 'Finish match tied for 1st place' },
+      clean_sweep: { name: 'Clean Sweep', icon: '🧹', desc: 'Get a correct answer where <20% of room did' },
+      wave_rider: { name: 'Wave Rider', icon: '🌊', desc: 'Move up/down rank 3+ times and finish Top 3' },
+      streak_master: { name: 'Streak Master', icon: '🔥', desc: 'Maintain streak across games' },
+      magma: { name: 'Magma Flow', icon: '🌋', desc: 'Reach a 2.0x streak multiplier (10 streak)' },
+      wall: { name: 'The Wall', icon: '🧱', desc: 'Maintain active streak for 5 games' },
+      double_trouble: { name: 'Double Trouble', icon: '💥', desc: 'Earn two streak boosts in one match' },
+      space_cadet: { name: 'Space Cadet', icon: '🚀', desc: 'Cross 10,000 Career XP' },
+      snack_master: { name: 'Snack Master', icon: '🍕', desc: 'Cross 30,000 Career XP' },
+      trailblazer: { name: 'Trailblazer', icon: '🤠', desc: 'Cross 75,000 Career XP' },
+      speed_racer: { name: 'Speed Racer', icon: '🏎️', desc: 'Cross 175,000 Career XP' },
+      clever_fox: { name: 'Clever Fox', icon: '🦊', desc: 'Cross 400,000 Career XP' },
+      monarch: { name: 'Trivia Monarch', icon: '👑', desc: 'Cross 1,000,000 Career XP' },
+      night_owl: { name: 'Night Owl', icon: '🦉', desc: 'Play a match past 9:00 PM' },
+      early_bird: { name: 'Early Bird', icon: '🌱', desc: 'Play a match before 10:00 AM' },
+      marathon: { name: 'Marathon Runner', icon: '🕹️', desc: 'Complete 10 matches in one day' },
+      high_roller: { name: 'High Roller', icon: '🌟', desc: 'Score over 8,000 points in a single match' },
+      centurion: { name: 'Centurion', icon: '🏆', desc: 'Complete 100 lifetime matches' },
+      gold_digger: { name: 'Gold Digger', icon: '🥇', desc: 'Secure 1st place in 5 different matches' }
     };
 
     const socket = io();
@@ -1110,7 +1112,7 @@
       const allDefs = Object.values(ACHIEVEMENTS_DEF);
       let unlockedCount = 0;
 
-      allDefs.forEach(badge => {
+      allDefs.forEach((badge) => {
         const isUnlocked = playerAchievements.includes(badge.name);
         if (isUnlocked) unlockedCount++;
         const isEquipped = equippedBadge === badge.icon;
@@ -1253,8 +1255,8 @@
       const displayName = data.roomName || ROOM_NAMES[data.roomCode] || data.roomCode;
       displayPlayerName.textContent = data.username;
       displayRoomTag.textContent = `ROOM: ${displayName}`;
-      statHighScore.textContent = Number(data.highScore).toLocaleString() + ' pts';
-      statCareerScore.textContent = Number(data.careerScore).toLocaleString() + ' pts';
+      statHighScore.textContent = `${Number(data.highScore).toLocaleString()} pts`;
+      statCareerScore.textContent = `${Number(data.careerScore).toLocaleString()} pts`;
 
       joinScreen.classList.add('hidden');
       if (!data.inProgress) {
@@ -1454,7 +1456,7 @@
           selectedAnswer = index;
           haptic(45);
           btn.classList.add('selected');
-          Array.from(optionsContainer.children).forEach(b => b.disabled = true);
+          Array.from(optionsContainer.children).forEach((b) => { b.disabled = true; });
           statusMessage.classList.remove('hidden');
           socket.emit('player:submit_answer', index);
         });
@@ -1462,7 +1464,7 @@
       });
 
       if (data.alreadyAnswered) {
-        Array.from(optionsContainer.children).forEach(b => b.disabled = true);
+        Array.from(optionsContainer.children).forEach((b) => { b.disabled = true; });
         statusMessage.classList.remove('hidden');
       }
     });
@@ -1490,7 +1492,7 @@
         myCurrentRank = data.myRank;
       }
 
-      resultsHeading.textContent = "Round Results";
+      resultsHeading.textContent = 'Round Results';
       playerCorrectAnswer.textContent = data.correctAnswerText;
       if (data.myRank) playerRankDisplay.textContent = `#${data.myRank}`;
 
@@ -1510,9 +1512,9 @@
       }
 
       if (selectedAnswer === data.correctAnswer) {
-        let multText = data.streakMultiplier > 1 ? ` (${data.streakMultiplier}x Boost!)` : '';
+        const multText = data.streakMultiplier > 1 ? ` (${data.streakMultiplier}x Boost!)` : '';
         resultFeedback.textContent = `Correct! +${data.myPointsEarned} pts${multText}`;
-        resultFeedback.style.color = "#10b981";
+        resultFeedback.style.color = '#10b981';
         triggerScreenFlash('correct');
         haptic([60, 80, 120]);
 
@@ -1524,13 +1526,13 @@
         }
       } else if (selectedAnswer === null) {
         resultFeedback.textContent = "Time's up! +0 pts (Streak reset)";
-        resultFeedback.style.color = "#f59e0b";
+        resultFeedback.style.color = '#f59e0b';
         streakBanner.classList.add('hidden');
         triggerScreenFlash('timeout');
         haptic([80, 60, 80]);
       } else {
-        resultFeedback.textContent = "Incorrect! +0 pts (Streak reset)";
-        resultFeedback.style.color = "#ef4444";
+        resultFeedback.textContent = 'Incorrect! +0 pts (Streak reset)';
+        resultFeedback.style.color = '#ef4444';
         streakBanner.classList.add('hidden');
         triggerScreenFlash('incorrect');
         haptic(220);
@@ -1557,7 +1559,7 @@
       sabotageOverlay.classList.add('hidden');
       myCurrentRank = null;
 
-      resultsHeading.textContent = "Match Complete!";
+      resultsHeading.textContent = 'Match Complete!';
       answerRevealWrapper.classList.add('hidden');
       reactionTimePill.classList.add('hidden');
       streakBanner.classList.add('hidden');
@@ -1572,9 +1574,9 @@
         playerRankDisplay.textContent = `#${myRank}`;
         resultFeedback.textContent = `Match Finished! You placed #${myRank}`;
       } else {
-        resultFeedback.textContent = "Match Finished! Final Standings:";
+        resultFeedback.textContent = 'Match Finished! Final Standings:';
       }
-      resultFeedback.style.color = "#38bdf8";
+      resultFeedback.style.color = '#38bdf8';
 
       if (data.receipt) {
         const rc = data.receipt;
@@ -1644,7 +1646,7 @@
         haptic(40);
         setTimeout(() => { btnCopyReceipt.textContent = '📋 Copy Match Stats'; }, 2200);
       } catch (e) {
-        alert('Stats ready to copy:\n\n' + lastReceiptText);
+        alert(`Stats ready to copy:\n\n${lastReceiptText}`);
       }
     });
 
