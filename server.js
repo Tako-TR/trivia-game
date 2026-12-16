@@ -9,112 +9,6 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-/* =========================================================
-   ZERO-DEPENDENCY CHURCH YOUTH GROUP SAFETY FILTER
-========================================================= */
-const CHURCH_BLOCKED_PATTERNS = [
-  // Profanity & Vulgarity
-  /f+u+c*k+/i, /s+h+i+t+/i, /b+i+t+c*h+/i, /a+s+s+h+o+l+e*/i, /b+a+s+t+a+r+d+/i,
-  /c+u+n+t+/i, /d+a+m+n+/i, /c+r+a+p+/i, /p+i+s+s+/i,
-
-  // Anatomy, Innuendo & Sexual Terms
-  /p+e+n+i+s+/i, /d+i+c*k+/i, /c+o+c*k+/i, /v+a+g+i+n+a+/i, /p+u+s+s+y+/i,
-  /b+o+o+b+s*/i, /t+i+t+s*/i, /t+i+t+t+i+e+s*/i, /c+l+i+t+/i, /a+n+u+s+/i,
-  /a+n+a+l+/i, /b+o+n+e+r+/i, /e+r+e+c+t+/i, /s+e+m+e+n+/i, /c+u+m+/i,
-  /o+r+g+a+s+m+/i, /h+o+r+n+y+/i, /d+i+l+d+o+/i, /c+o+n+d+o+m+/i, /w+h+o+r+e+/i,
-  /s+l+u+t+/i, /t+h+o+t+/i, /p+o+r+n+/i, /x+x+x+/i, /h+e+n+t+a+i+/i,
-  /o+n+l+y+f+a+n+s*/i, /p+o+r+n+h+u+b+/i, /b+a+l+l+s+a+c*k+/i, /n+u+t+s+a+c*k+/i,
-  /d+e+e+z+n+u+t+s*/i, /s+u+g+m+a+/i, /l+i+g+m+a+/i, /g+y+a+t+/i,
-
-  // Drugs, Vaping & Alcohol
-  /w+e+e+d+/i, /b+l+u+n+t+/i, /j+o+i+n+t+/i, /s+t+o+n+e+r+/i, /v+a+p+e+/i,
-  /v+a+p+i+n+g+/i, /n+i+c+o+t+i+n+e+/i, /b+o+n+g+/i, /b+e+e+r+/i, /v+o+d+k+a+/i,
-  /w+h+i+s+k+e*y+/i, /l+i+q+u+o+r+/i, /c+o+c+a+i+n+e+/i, /m+e+t+h+/i, /h+e+r+o+i+n+/i,
-  /f+e+n+t+a+n+y+l+/i,
-
-  // Slurs & Hate
-  /n+i+g+g+[a|e]+r*/i, /f+a+g+/i, /f+a+g+g+o+t+/i, /r+e+t+a+r+d+/i, /s+p+i+c+/i,
-  /c+h+i+n+k+/i, /k+i+k+e+/i, /n+a+z+i+/i, /h+i+t+l+e+r+/i,
-
-  // Numbers & Cultic/Blasphemous Names
-  /\b69\b/, /\b420\b/, /\b666\b/, /s+a+t+a+n+/i, /l+u+c+i+f+e+r+/i, /d+e+v+i+l+/i
-];
-
-function cleanAndNormalizeGlyphs(raw) {
-  if (!raw) return '';
-  let s = String(raw).toLowerCase();
-
-  // Multi-character lookalikes
-  s = s.replace(/\|-\||}{/g, 'h')
-       .replace(/\|\/\|/g, 'n')
-       .replace(/\|\\\/\|/g, 'm')
-       .replace(/\/-\\/g, 'a')
-       .replace(/\|\)/g, 'd')
-       .replace(/\|3/g, 'b')
-       .replace(/\|_/g, 'l')
-       .replace(/\|\*/g, 'p')
-       .replace(/\|</g, 'k')
-       .replace(/\\\/\\\//g, 'w')
-       .replace(/\\\//g, 'v');
-
-  // Single-character substitutions (leetspeak, symbols, Cyrillic lookalikes)
-  const map = {
-    '@': 'a', '4': 'a', 'а': 'a', 'α': 'a', 'å': 'a', 'á': 'a', 'à': 'a', 'ä': 'a',
-    '8': 'b', 'ß': 'b', 'в': 'b',
-    '(': 'c', '<': 'c', '{': 'c', '[': 'c', 'с': 'c', '©': 'c',
-    '3': 'e', '€': 'e', 'е': 'e', 'é': 'e', 'è': 'e', 'ë': 'e',
-    '6': 'g', '9': 'g',
-    '1': 'i', '!': 'i', '|': 'i', 'l': 'i', 'і': 'i', 'í': 'i',
-    '0': 'o', 'о': 'o', 'ø': 'o', 'ö': 'o',
-    'р': 'p',
-    '5': 's', '$': 's', '§': 's',
-    '7': 't', '+': 't', '†': 't',
-    'u': 'u', 'μ': 'u', 'ü': 'u',
-    'vv': 'w', 'uu': 'w',
-    '×': 'x', 'х': 'x',
-    '¥': 'y', 'у': 'y',
-    '2': 'z'
-  };
-
-  let decoded = '';
-  for (let i = 0; i < s.length; i++) {
-    decoded += map[s[i]] || s[i];
-  }
-  return decoded;
-}
-
-function isNameInappropriate(rawName) {
-  if (!rawName || typeof rawName !== 'string') return true;
-
-  const original = rawName.trim();
-  if (original.length < 2 || original.length > 20) return true;
-
-  // Pass 1: Test original string
-  for (const regex of CHURCH_BLOCKED_PATTERNS) {
-    if (regex.test(original)) return true;
-  }
-
-  // Pass 2: Normalize symbols and leetspeak
-  const normalized = cleanAndNormalizeGlyphs(original);
-  for (const regex of CHURCH_BLOCKED_PATTERNS) {
-    if (regex.test(normalized)) return true;
-  }
-
-  // Pass 3: Strip spaces and punctuation (catches: s.e.x, d-i-c-k, b o o b)
-  const stripped = normalized.replace(/[^a-z0-9]/g, '');
-  for (const regex of CHURCH_BLOCKED_PATTERNS) {
-    if (regex.test(stripped)) return true;
-  }
-
-  // Pass 4: Collapse repeat runs (catches: fuuuuuck -> fuck, ssshhhiiitt -> shit)
-  const collapsed = stripped.replace(/(.)\1+/g, '$1');
-  for (const regex of CHURCH_BLOCKED_PATTERNS) {
-    if (regex.test(collapsed)) return true;
-  }
-
-  return false;
-}
-
 const PORT = process.env.PORT || 3000;
 const QUESTION_DURATION = 15;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
@@ -124,7 +18,7 @@ const pool = process.env.DATABASE_URL
   : null;
 
 if (pool) {
-  pool.on('error', (err) => {
+  pool.on('error', (err, client) => {
     console.error('Unexpected error on idle PostgreSQL client', err);
   });
 }
@@ -132,21 +26,6 @@ if (pool) {
 const memoryPlayers = {};
 const memoryRoomScores = {};
 const memoryCategoryScores = {};
-
-// Fallback JSON persistence for all-time question stats
-const questionStatsFilePath = path.join(__dirname, 'question_stats.json');
-let memoryQuestionStats = {};
-try {
-  if (fs.existsSync(questionStatsFilePath)) {
-    memoryQuestionStats = JSON.parse(fs.readFileSync(questionStatsFilePath, 'utf8'));
-  }
-} catch (e) {
-  console.error('Error loading question_stats.json:', e);
-}
-
-function saveQuestionStatsMemory() {
-  fs.writeFile(questionStatsFilePath, JSON.stringify(memoryQuestionStats, null, 2), 'utf8', () => {});
-}
 
 async function initDb() {
   if (!pool) {
@@ -185,12 +64,6 @@ async function initDb() {
         games_played INT DEFAULT 0,
         PRIMARY KEY (username, category)
       );
-
-      CREATE TABLE IF NOT EXISTS question_stats (
-        question_hash VARCHAR(64) PRIMARY KEY,
-        total_answers INT DEFAULT 0,
-        correct_answers INT DEFAULT 0
-      );
     `);
     console.log('Database initialized successfully.');
   } catch (err) {
@@ -202,7 +75,12 @@ initDb();
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/host', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'host.html'));
+});
+
 const questionsFilePath = path.join(__dirname, 'questions.json');
+const christmasQuestionsFilePath = path.join(__dirname, 'christmas_questions.json');
 const presetsFilePath = path.join(__dirname, 'presets.json');
 
 function normalizeQuestionKey(text) {
@@ -210,27 +88,37 @@ function normalizeQuestionKey(text) {
 }
 
 let masterQuestions = [];
-try {
-  const rawQuestions = JSON.parse(fs.readFileSync(questionsFilePath, 'utf8'));
+function loadAllQuestions() {
   const seenHashes = new Set();
   const deduped = [];
 
-  rawQuestions.forEach(q => {
-    const cat = (q.category || '').toLowerCase();
-    if (cat.includes('logo')) return;
+  const filesToLoad = [questionsFilePath, christmasQuestionsFilePath];
+  filesToLoad.forEach((filePath) => {
+    try {
+      if (fs.existsSync(filePath)) {
+        const rawQuestions = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+        if (Array.isArray(rawQuestions)) {
+          rawQuestions.forEach(q => {
+            const cat = (q.category || '').toLowerCase();
+            if (cat.includes('logo')) return;
 
-    const hash = normalizeQuestionKey(q.question);
-    if (!seenHashes.has(hash)) {
-      seenHashes.add(hash);
-      deduped.push(q);
+            const hash = normalizeQuestionKey(q.question);
+            if (hash && !seenHashes.has(hash)) {
+              seenHashes.add(hash);
+              deduped.push(q);
+            }
+          });
+        }
+      }
+    } catch (err) {
+      console.error(`Error loading ${path.basename(filePath)}:`, err);
     }
   });
 
   masterQuestions = deduped;
-  console.log(`Questions loaded: ${masterQuestions.length} unique questions ready.`);
-} catch (err) {
-  console.error('Error loading questions.json:', err);
+  console.log(`Questions loaded: ${masterQuestions.length} unique questions ready (auto-deduplicated).`);
 }
+loadAllQuestions();
 
 let gamePresets = {};
 try {
@@ -293,6 +181,7 @@ function getOrCreateRoom(rawRoomCode) {
       roundActive: false,
       isPaused: false,
       currentGameCategory: 'all',
+      sabotageEnabled: true,
       previousRankings: {},
       playedQuestionHashes: [],
       isDemoMode: false,
@@ -777,7 +666,7 @@ const ACHIEVEMENTS_DEF = {
 };
 
 /* =========================================================
-   SCALABLE DEMO SIMULATION (UP TO 50+ BOTS)
+   SCALABLE DEMO SIMULATION & SABOTAGE ENGINE
 ========================================================= */
 const BOT_NAMES = [
   'Alex', 'Maya', 'Jordan', 'Sam', 'Riley', 'Taylor', 'Morgan', 'Casey', 'Avery', 'Dakota',
@@ -808,7 +697,6 @@ function seedDemoBots(room, count = 50) {
       badge: badge,
       score: 0,
       sabotageEnergy: 0,
-      hasShield: false,
       currentAnswer: null,
       answerTimeLeft: 0,
       reactionSeconds: null,
@@ -893,17 +781,12 @@ io.on('connection', (socket) => {
   });
 
   socket.on('player:auth', async ({ username, pin, roomCode }) => {
-    const cleanUser = (username || '').trim();
+    const cleanUser = (username || '').trim().toLowerCase();
     const cleanPin = (pin || '').trim();
     const targetRoomCode = (roomCode || 'ROOM1').trim().toUpperCase();
 
     if (!cleanUser || !cleanPin || cleanUser.length < 2 || cleanPin.length < 4) {
       return socket.emit('player:auth_error', 'Username (2+ chars) and 4-digit PIN required.');
-    }
-
-    // STRICT MULTI-PASS SAFETY VERIFICATION
-    if (isNameInappropriate(cleanUser)) {
-      return socket.emit('player:auth_error', "That nickname isn't appropriate for church youth group. Please choose another.");
     }
 
     const room = getOrCreateRoom(targetRoomCode);
@@ -945,8 +828,7 @@ io.on('connection', (socket) => {
         username: cleanUser,
         badge: playerProfile.badge || '',
         score: previousState ? previousState.score : 0,
-        sabotageEnergy: previousState ? (previousState.sabotageEnergy || 0) : 0,
-        hasShield: previousState ? !!previousState.hasShield : false,
+        sabotageEnergy: previousState ? previousState.sabotageEnergy : 0,
         currentAnswer: previousState ? previousState.currentAnswer : null,
         answerTimeLeft: previousState ? previousState.answerTimeLeft : 0,
         reactionSeconds: previousState ? previousState.reactionSeconds : null,
@@ -983,9 +865,6 @@ io.on('connection', (socket) => {
           answered: p.currentAnswer !== null
         }));
 
-        const standings = getCurrentGameStandings(room);
-        const myRank = standings.findIndex(s => s.id === socket.id) + 1;
-
         socket.emit('game:new_question', {
           category: currentQ.category,
           question: currentQ.question,
@@ -997,9 +876,8 @@ io.on('connection', (socket) => {
           duration: QUESTION_DURATION,
           connectedPlayers: connectedList,
           alreadyAnswered: room.activeSockets[socket.id].currentAnswer !== null,
-          sabotageEnergy: room.activeSockets[socket.id].sabotageEnergy || 0,
-          hasShield: room.activeSockets[socket.id].hasShield || false,
-          myRank: myRank
+          sabotageEnergy: room.activeSockets[socket.id].sabotageEnergy,
+          sabotageEnabled: room.sabotageEnabled !== false
         });
       }
     } catch (err) {
@@ -1039,103 +917,36 @@ io.on('connection', (socket) => {
     }
   });
 
-  /* =========================================================
-     DEFENSIVE SHIELD TOGGLE (2⚡ COST)
-  ========================================================= */
-  socket.on('player:activate_shield', () => {
-    const room = getSocketRoom(socket);
-    if (!room || !room.roundActive) return;
-
-    const sender = room.activeSockets[socket.id];
-    if (!sender) return;
-
-    if (sender.hasShield) {
-      return socket.emit('sabotage:error', 'Shield is already active!');
-    }
-
-    if ((sender.sabotageEnergy || 0) < 2) {
-      return socket.emit('sabotage:error', 'Need 2⚡ energy to deploy a Shield!');
-    }
-
-    sender.sabotageEnergy -= 2;
-    sender.hasShield = true;
-
-    socket.emit('shield:activated', {
-      remainingEnergy: sender.sabotageEnergy,
-      hasShield: true
-    });
-  });
-
-  /* =========================================================
-     AUDIENCE LIFELINE ("ASK THE ROOM") (2⚡ COST)
-  ========================================================= */
-  socket.on('player:use_lifeline', () => {
-    const room = getSocketRoom(socket);
-    if (!room || !room.roundActive) return;
-
-    const sender = room.activeSockets[socket.id];
-    if (!sender) return;
-
-    if ((sender.sabotageEnergy || 0) < 2) {
-      return socket.emit('sabotage:error', 'Need 2⚡ energy to use Audience Lifeline!');
-    }
-
-    const currentQ = room.activeQuestions[room.currentQuestionIndex];
-    if (!currentQ) return;
-
-    const distribution = currentQ.options.map(() => 0);
-    let totalVotes = 0;
-
-    Object.values(room.activeSockets).forEach(p => {
-      if (p.currentAnswer !== null && p.currentAnswer >= 0 && p.currentAnswer < distribution.length) {
-        distribution[p.currentAnswer]++;
-        totalVotes++;
-      }
-    });
-
-    const percentages = distribution.map(count => totalVotes > 0 ? Math.round((count / totalVotes) * 100) : 25);
-
-    sender.sabotageEnergy -= 2;
-    socket.emit('lifeline:result', {
-      remainingEnergy: sender.sabotageEnergy,
-      percentages: percentages,
-      totalVotes: totalVotes
-    });
-  });
-
-  /* =========================================================
-     OFFENSIVE SABOTAGE HANDLER + SHIELD REFLECT + GRACE PERIOD
-  ========================================================= */
   socket.on('player:launch_sabotage', ({ targetRank, sabotageType }) => {
     const room = getSocketRoom(socket);
-    if (!room || !room.roundActive) return;
+    if (!room || !room.roundActive || room.sabotageEnabled === false) return;
 
     const sender = room.activeSockets[socket.id];
     if (!sender) return;
 
     const standings = getCurrentGameStandings(room);
-    if (standings.length < 2) return;
+    const totalPlayers = standings.length;
+    if (totalPlayers < 2) return;
 
     const senderIndex = standings.findIndex(s => s.id === socket.id);
     const myRank = senderIndex + 1;
 
-    // 1st place cannot sabotage
     if (myRank === 1) {
-      return socket.emit('sabotage:error', '1st place cannot sabotage! Defend your lead with a Shield.');
+      return socket.emit('sabotage:error', '1st place cannot sabotage! Defend your crown.');
     }
 
     let requiredEnergy = 3;
-    if (sabotageType === 'ink') requiredEnergy = 3;
-    else if (sabotageType === 'invert' || sabotageType === 'static') requiredEnergy = 2;
-    else if (sabotageType === 'shuffler') requiredEnergy = 1;
+    if (targetRank === 1) requiredEnergy = 3;
+    else if (targetRank === 2) requiredEnergy = 2;
+    else if (targetRank === 3) requiredEnergy = 1;
 
     if ((sender.sabotageEnergy || 0) < requiredEnergy) {
-      return socket.emit('sabotage:error', `Need ${requiredEnergy}⚡ energy for this attack.`);
+      return socket.emit('sabotage:error', `Need ${requiredEnergy}⚡ energy to target #${targetRank}.`);
     }
 
     const targetIdx = targetRank - 1;
     if (targetIdx < 0 || targetIdx >= standings.length) {
-      return socket.emit('sabotage:error', `Target #${targetRank} not available.`);
+      return socket.emit('sabotage:error', `Target #${targetRank} not found in game.`);
     }
 
     const targetItem = standings[targetIdx];
@@ -1143,61 +954,10 @@ io.on('connection', (socket) => {
       return socket.emit('sabotage:error', "You can't sabotage yourself!");
     }
 
-    const targetSocket = io.sockets.sockets.get(targetItem.id);
-    const targetPlayer = room.activeSockets[targetItem.id];
-
-    // Check post-hit immunity grace period (3.5s cooldown)
-    const now = Date.now();
-    if (targetPlayer && targetPlayer.sabotageImmuneUntil && now < targetPlayer.sabotageImmuneUntil) {
-      const remainingSec = ((targetPlayer.sabotageImmuneUntil - now) / 1000).toFixed(1);
-      return socket.emit('sabotage:error', `Target is recovering from an attack! (${remainingSec}s grace remaining)`);
-    }
-
-    // Deduct energy from sender
     sender.sabotageEnergy -= requiredEnergy;
+    socket.emit('sabotage:success', { remainingEnergy: sender.sabotageEnergy, targetName: targetItem.name });
 
-    // Check defensive shield
-    if (targetPlayer && targetPlayer.hasShield) {
-      targetPlayer.hasShield = false;
-
-      if (targetSocket) {
-        targetSocket.emit('shield:reflected', {
-          attackerName: sender.username,
-          sabotageType: sabotageType
-        });
-      }
-
-      sender.sabotageImmuneUntil = Date.now() + 3500;
-      socket.emit('game:incoming_sabotage', {
-        sabotageType: sabotageType,
-        attackerName: `${targetItem.name} [REFLECTED!]`
-      });
-
-      socket.emit('sabotage:error', `SHIELD REFLECT! ${targetItem.name}'s shield reflected the attack back onto you!`);
-
-      io.to(room.code).emit('game:sabotage_banner', {
-        attackerName: targetItem.name,
-        attackerBadge: targetItem.badge || '🛡️',
-        targetRank: myRank,
-        targetName: sender.username,
-        targetBadge: sender.badge || '',
-        sabotageType: sabotageType,
-        reflected: true
-      });
-      return;
-    }
-
-    // Successful attack
-    if (targetPlayer) {
-      targetPlayer.sabotageImmuneUntil = Date.now() + 3500;
-    }
-
-    socket.emit('sabotage:success', {
-      remainingEnergy: sender.sabotageEnergy,
-      targetRank: targetRank,
-      targetName: targetItem.name
-    });
-
+    const targetSocket = io.sockets.sockets.get(targetItem.id);
     if (targetSocket) {
       targetSocket.emit('game:incoming_sabotage', {
         sabotageType: sabotageType,
@@ -1205,14 +965,10 @@ io.on('connection', (socket) => {
       });
     }
 
-    io.to(room.code).emit('game:sabotage_banner', {
-      attackerName: sender.username,
-      attackerBadge: sender.badge || '',
-      targetRank: targetRank,
+    io.to(room.code).emit('game:sabotage_triggered', {
       targetName: targetItem.name,
-      targetBadge: targetItem.badge || '',
-      sabotageType: sabotageType,
-      reflected: false
+      targetRank: targetRank,
+      sabotageType: sabotageType
     });
   });
 
@@ -1287,6 +1043,7 @@ io.on('connection', (socket) => {
     clearDemoBotTimeouts(room);
 
     room.isDemoMode = !!config.isDemo;
+    room.sabotageEnabled = config.sabotageEnabled !== false;
     const requestedBotCount = parseInt(config.botCount, 10) || 50;
 
     Object.keys(room.activeSockets).forEach((id) => {
@@ -1297,7 +1054,6 @@ io.on('connection', (socket) => {
       }
       p.score = 0;
       p.sabotageEnergy = 0;
-      p.hasShield = false;
       p.currentAnswer = null;
       p.answerTimeLeft = 0;
       p.reactionSeconds = null;
@@ -1335,6 +1091,7 @@ io.on('connection', (socket) => {
         const cat = (q.category || '').toLowerCase();
         let matchCat = false;
         if (room.currentGameCategory === 'all') matchCat = true;
+        else if (room.currentGameCategory === 'christmas') matchCat = cat.includes('christmas');
         else if (room.currentGameCategory === 'bible') matchCat = cat.includes('bible');
         else if (room.currentGameCategory === 'movie') matchCat = cat.includes('movie');
         else if (room.currentGameCategory === 'music') matchCat = cat.includes('music') || cat.includes('pop culture');
@@ -1485,14 +1242,15 @@ function startNextQuestion(room) {
     totalQuestions: room.activeQuestions.length,
     timeLeft: room.timeLeft,
     duration: QUESTION_DURATION,
-    connectedPlayers: connectedList
+    connectedPlayers: connectedList,
+    sabotageEnabled: room.sabotageEnabled !== false
   });
 
-  const standings = getCurrentGameStandings(room);
   Object.keys(room.activeSockets).forEach((sockId) => {
     const sock = io.sockets.sockets.get(sockId);
     if (sock) {
       const p = room.activeSockets[sockId];
+      const standings = getCurrentGameStandings(room);
       const myRank = standings.findIndex(s => s.id === sockId) + 1;
 
       sock.emit('game:new_question', {
@@ -1507,7 +1265,7 @@ function startNextQuestion(room) {
         duration: QUESTION_DURATION,
         connectedPlayers: connectedList,
         sabotageEnergy: p.sabotageEnergy || 0,
-        hasShield: p.hasShield || false,
+        sabotageEnabled: room.sabotageEnabled !== false,
         myRank: myRank
       });
     }
@@ -1534,7 +1292,7 @@ function startNextQuestion(room) {
   }, 1000);
 }
 
-async function endRound(room) {
+function endRound(room) {
   room.roundActive = false;
   clearDemoBotTimeouts(room);
 
@@ -1545,8 +1303,6 @@ async function endRound(room) {
 
   const distribution = currentQ.options.map(() => 0);
   let unansweredCount = 0;
-  let roundCorrectCount = 0;
-  let roundTotalAnswers = 0;
 
   let fastestPlayer = null;
   let slowestPlayer = null;
@@ -1554,17 +1310,11 @@ async function endRound(room) {
   Object.keys(room.activeSockets).forEach((id) => {
     const p = room.activeSockets[id];
 
-    if (p.currentAnswer !== null) {
-      roundTotalAnswers++;
-    }
-
     if (p.currentAnswer === correctIdx) {
-      roundCorrectCount++;
       p.correctAnswersCount++;
       if (isHardQ) p.hardQuestionsCorrect++;
       p.streak = (p.streak || 0) + 1;
       p.bestStreak = Math.max(p.bestStreak || 0, p.streak);
-
       p.sabotageEnergy = Math.min(3, (p.sabotageEnergy || 0) + 1);
 
       const multiplier = getStreakMultiplier(p.streak);
@@ -1598,42 +1348,6 @@ async function endRound(room) {
       unansweredCount++;
     }
   });
-
-  const qHash = normalizeQuestionKey(currentQ.question);
-  let allTimeTotal = roundTotalAnswers;
-  let allTimeCorrect = roundCorrectCount;
-
-  if (pool) {
-    try {
-      const qRes = await pool.query(
-        `INSERT INTO question_stats (question_hash, total_answers, correct_answers)
-         VALUES ($1, $2, $3)
-         ON CONFLICT (question_hash)
-         DO UPDATE SET
-           total_answers = question_stats.total_answers + EXCLUDED.total_answers,
-           correct_answers = question_stats.correct_answers + EXCLUDED.correct_answers
-         RETURNING total_answers, correct_answers;`,
-        [qHash, roundTotalAnswers, roundCorrectCount]
-      );
-      if (qRes.rows.length > 0) {
-        allTimeTotal = qRes.rows[0].total_answers;
-        allTimeCorrect = qRes.rows[0].correct_answers;
-      }
-    } catch (e) {
-      console.error('Error saving question stats:', e);
-    }
-  } else {
-    if (!memoryQuestionStats[qHash]) {
-      memoryQuestionStats[qHash] = { total_answers: 0, correct_answers: 0 };
-    }
-    memoryQuestionStats[qHash].total_answers += roundTotalAnswers;
-    memoryQuestionStats[qHash].correct_answers += roundCorrectCount;
-    allTimeTotal = memoryQuestionStats[qHash].total_answers;
-    allTimeCorrect = memoryQuestionStats[qHash].correct_answers;
-    saveQuestionStatsMemory();
-  }
-
-  const allTimeAccuracy = allTimeTotal > 0 ? Math.round((allTimeCorrect / allTimeTotal) * 100) : 0;
 
   const leaderboard = getCurrentGameStandings(room);
   const finishedQuestionNum = room.currentQuestionIndex + 1;
@@ -1672,9 +1386,7 @@ async function endRound(room) {
     fastestPlayer: fastestPlayer,
     slowestPlayer: slowestPlayer,
     isMilestone: isMilestone,
-    milestoneNumber: finishedQuestionNum,
-    allTimeAccuracy: allTimeAccuracy,
-    allTimeTotal: allTimeTotal
+    milestoneNumber: finishedQuestionNum
   });
 
   Object.keys(room.activeSockets).forEach((sockId) => {
@@ -1705,10 +1417,7 @@ async function endRound(room) {
         slowestPlayer: slowestPlayer,
         isMilestone: isMilestone,
         milestoneNumber: finishedQuestionNum,
-        sabotageEnergy: p ? (p.sabotageEnergy || 0) : 0,
-        hasShield: p ? !!p.hasShield : false,
-        allTimeAccuracy: allTimeAccuracy,
-        allTimeTotal: allTimeTotal
+        sabotageEnergy: p ? p.sabotageEnergy : 0
       });
     }
   });
