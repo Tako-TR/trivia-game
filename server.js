@@ -18,7 +18,7 @@ const pool = process.env.DATABASE_URL
   : null;
 
 if (pool) {
-  pool.on('error', (err, client) => {
+  pool.on('error', (err) => {
     console.error('Unexpected error on idle PostgreSQL client', err);
   });
 }
@@ -98,7 +98,7 @@ function loadAllQuestions() {
       if (fs.existsSync(filePath)) {
         const rawQuestions = JSON.parse(fs.readFileSync(filePath, 'utf8'));
         if (Array.isArray(rawQuestions)) {
-          rawQuestions.forEach(q => {
+          rawQuestions.forEach((q) => {
             const cat = (q.category || '').toLowerCase();
             if (cat.includes('logo')) return;
 
@@ -154,12 +154,12 @@ function shuffle(array) {
 
 const MAX_ROOMS = 6;
 const ROOM_NAMES = {
-  'ROOM1': 'Fremont Main',
-  'ROOM2': 'Fremont HS',
-  'ROOM3': 'Fremont MS',
-  'ROOM4': 'Tiffin',
-  'ROOM5': 'Sandusky',
-  'ROOM6': 'Northwood'
+  ROOM1: 'Fremont Main',
+  ROOM2: 'Fremont HS',
+  ROOM3: 'Fremont MS',
+  ROOM4: 'Tiffin',
+  ROOM5: 'Sandusky',
+  ROOM6: 'Northwood'
 };
 
 const rooms = {};
@@ -278,7 +278,7 @@ app.post('/api/questions/bulk', (req, res) => {
   }
 
   const validQuestions = [];
-  const existingHashes = new Set(masterQuestions.map(q => normalizeQuestionKey(q.question)));
+  const existingHashes = new Set(masterQuestions.map((q) => normalizeQuestionKey(q.question)));
 
   for (const q of questions) {
     if (q.category && q.question && Array.isArray(q.options) && q.options.length >= 2 && q.answer !== undefined) {
@@ -288,7 +288,7 @@ app.post('/api/questions/bulk', (req, res) => {
         const formatted = {
           category: q.category.trim(),
           question: q.question.trim(),
-          options: q.options.map(opt => String(opt).trim()),
+          options: q.options.map((opt) => String(opt).trim()),
           answer: parseInt(q.answer, 10)
         };
         if (q.image && String(q.image).trim() !== '') formatted.image = String(q.image).trim();
@@ -322,7 +322,7 @@ app.post('/api/questions/bulk-delete', (req, res) => {
     return res.status(400).json({ success: false, message: 'No indices provided.' });
   }
 
-  const sortedIndices = [...indices].map(i => parseInt(i, 10)).filter(i => !isNaN(i)).sort((a, b) => b - a);
+  const sortedIndices = [...indices].map((i) => parseInt(i, 10)).filter((i) => !isNaN(i)).sort((a, b) => b - a);
 
   let deletedCount = 0;
   for (const idx of sortedIndices) {
@@ -401,10 +401,10 @@ app.post('/api/players/action', async (req, res) => {
         await pool.query('UPDATE category_scores SET high_score = 0 WHERE username = $1;', [cleanUser]);
       } else if (memoryPlayers[cleanUser]) {
         memoryPlayers[cleanUser].high_score = 0;
-        Object.keys(memoryRoomScores).forEach(k => {
+        Object.keys(memoryRoomScores).forEach((k) => {
           if (k.startsWith(`${cleanUser}:`)) memoryRoomScores[k].high_score = 0;
         });
-        Object.keys(memoryCategoryScores).forEach(k => {
+        Object.keys(memoryCategoryScores).forEach((k) => {
           if (k.startsWith(`${cleanUser}:`)) memoryCategoryScores[k].high_score = 0;
         });
       }
@@ -416,10 +416,10 @@ app.post('/api/players/action', async (req, res) => {
         await pool.query('DELETE FROM category_scores WHERE username = $1;', [cleanUser]);
       }
       delete memoryPlayers[cleanUser];
-      Object.keys(memoryRoomScores).forEach(k => {
+      Object.keys(memoryRoomScores).forEach((k) => {
         if (k.startsWith(`${cleanUser}:`)) delete memoryRoomScores[k];
       });
-      Object.keys(memoryCategoryScores).forEach(k => {
+      Object.keys(memoryCategoryScores).forEach((k) => {
         if (k.startsWith(`${cleanUser}:`)) delete memoryCategoryScores[k];
       });
 
@@ -445,13 +445,13 @@ app.post('/api/players/bulk', async (req, res) => {
         await pool.query('UPDATE room_scores SET high_score = 0;');
         await pool.query('UPDATE category_scores SET high_score = 0;');
       }
-      Object.keys(memoryPlayers).forEach(u => {
+      Object.keys(memoryPlayers).forEach((u) => {
         memoryPlayers[u].high_score = 0;
       });
-      Object.keys(memoryRoomScores).forEach(k => {
+      Object.keys(memoryRoomScores).forEach((k) => {
         memoryRoomScores[k].high_score = 0;
       });
-      Object.keys(memoryCategoryScores).forEach(k => {
+      Object.keys(memoryCategoryScores).forEach((k) => {
         memoryCategoryScores[k].high_score = 0;
       });
       return res.json({ success: true, message: 'Leaderboards reset to 0! All player career XP and badges have been preserved.' });
@@ -461,9 +461,9 @@ app.post('/api/players/bulk', async (req, res) => {
         await pool.query('TRUNCATE TABLE room_scores;');
         await pool.query('TRUNCATE TABLE players;');
       }
-      Object.keys(memoryPlayers).forEach(k => delete memoryPlayers[k]);
-      Object.keys(memoryRoomScores).forEach(k => delete memoryRoomScores[k]);
-      Object.keys(memoryCategoryScores).forEach(k => delete memoryCategoryScores[k]);
+      Object.keys(memoryPlayers).forEach((k) => delete memoryPlayers[k]);
+      Object.keys(memoryRoomScores).forEach((k) => delete memoryRoomScores[k]);
+      Object.keys(memoryCategoryScores).forEach((k) => delete memoryCategoryScores[k]);
 
       for (const code of Object.keys(rooms)) {
         Object.keys(rooms[code].activeSockets).forEach((id) => {
@@ -474,7 +474,7 @@ app.post('/api/players/bulk', async (req, res) => {
           }
         });
         rooms[code].activeSockets = {};
-        io.to(code).emit('game:player_list', getLobbyPlayers(room));
+        io.to(code).emit('game:player_list', []);
       }
       return res.json({ success: true, message: 'All player profiles wiped.' });
     }
@@ -506,23 +506,21 @@ app.get('/api/leaderboards', async (req, res) => {
   if (!pool) {
     let list = [];
     if (category !== 'all') {
-      list = Object.values(memoryCategoryScores).filter(c => c.category === category);
+      list = Object.values(memoryCategoryScores).filter((c) => c.category === category);
       if (roomScope !== 'ALL') {
-        const roomUsers = new Set(Object.values(memoryRoomScores).filter(r => r.room_code === roomScope).map(r => r.username));
-        list = list.filter(item => roomUsers.has(item.username));
+        const roomUsers = new Set(Object.values(memoryRoomScores).filter((r) => r.room_code === roomScope).map((r) => r.username));
+        list = list.filter((item) => roomUsers.has(item.username));
       }
+    } else if (roomScope !== 'ALL') {
+      list = Object.values(memoryRoomScores).filter((r) => r.room_code === roomScope);
     } else {
-      if (roomScope !== 'ALL') {
-        list = Object.values(memoryRoomScores).filter(r => r.room_code === roomScope);
-      } else {
-        list = Object.values(memoryPlayers);
-      }
+      list = Object.values(memoryPlayers);
     }
 
     const highScores = [...list]
       .sort((a, b) => b.high_score - a.high_score)
       .slice(0, 100)
-      .map(p => ({
+      .map((p) => ({
         username: p.username,
         badge: (memoryPlayers[p.username] || {}).badge || p.badge || '',
         score: p.high_score,
@@ -532,7 +530,7 @@ app.get('/api/leaderboards', async (req, res) => {
     const careerScores = [...list]
       .sort((a, b) => b.career_score - a.career_score)
       .slice(0, 100)
-      .map(p => ({
+      .map((p) => ({
         username: p.username,
         badge: (memoryPlayers[p.username] || {}).badge || p.badge || '',
         score: p.career_score,
@@ -550,61 +548,59 @@ app.get('/api/leaderboards', async (req, res) => {
     if (category !== 'all') {
       if (roomScope === 'ALL') {
         highQuery = `
-          SELECT p.username, p.badge, c.high_score AS score, c.games_played 
-          FROM category_scores c 
-          JOIN players p ON c.username = p.username 
-          WHERE c.category = $1 
+          SELECT p.username, p.badge, c.high_score AS score, c.games_played
+          FROM category_scores c
+          JOIN players p ON c.username = p.username
+          WHERE c.category = $1
           ORDER BY c.high_score DESC LIMIT 100;
         `;
         careerQuery = `
-          SELECT p.username, p.badge, c.career_score AS score, c.games_played 
-          FROM category_scores c 
-          JOIN players p ON c.username = p.username 
-          WHERE c.category = $1 
+          SELECT p.username, p.badge, c.career_score AS score, c.games_played
+          FROM category_scores c
+          JOIN players p ON c.username = p.username
+          WHERE c.category = $1
           ORDER BY c.career_score DESC LIMIT 100;
         `;
         params = [category];
       } else {
         highQuery = `
-          SELECT p.username, p.badge, c.high_score AS score, c.games_played 
-          FROM category_scores c 
-          JOIN players p ON c.username = p.username 
-          JOIN room_scores r ON r.username = p.username 
-          WHERE c.category = $1 AND r.room_code = $2 
+          SELECT p.username, p.badge, c.high_score AS score, c.games_played
+          FROM category_scores c
+          JOIN players p ON c.username = p.username
+          JOIN room_scores r ON r.username = p.username
+          WHERE c.category = $1 AND r.room_code = $2
           ORDER BY c.high_score DESC LIMIT 100;
         `;
         careerQuery = `
-          SELECT p.username, p.badge, c.career_score AS score, c.games_played 
-          FROM category_scores c 
-          JOIN players p ON c.username = p.username 
-          JOIN room_scores r ON r.username = p.username 
-          WHERE c.category = $1 AND r.room_code = $2 
+          SELECT p.username, p.badge, c.career_score AS score, c.games_played
+          FROM category_scores c
+          JOIN players p ON c.username = p.username
+          JOIN room_scores r ON r.username = p.username
+          WHERE c.category = $1 AND r.room_code = $2
           ORDER BY c.career_score DESC LIMIT 100;
         `;
         params = [category, roomScope];
       }
+    } else if (roomScope === 'ALL') {
+      highQuery = `SELECT username, badge, high_score AS score, games_played FROM players ORDER BY high_score DESC LIMIT 100;`;
+      careerQuery = `SELECT username, badge, career_score AS score, games_played FROM players ORDER BY career_score DESC LIMIT 100;`;
+      params = [];
     } else {
-      if (roomScope === 'ALL') {
-        highQuery = `SELECT username, badge, high_score AS score, games_played FROM players ORDER BY high_score DESC LIMIT 100;`;
-        careerQuery = `SELECT username, badge, career_score AS score, games_played FROM players ORDER BY career_score DESC LIMIT 100;`;
-        params = [];
-      } else {
-        highQuery = `
-          SELECT r.username, p.badge, r.high_score AS score, r.games_played 
-          FROM room_scores r 
-          LEFT JOIN players p ON r.username = p.username 
-          WHERE r.room_code = $1 
-          ORDER BY r.high_score DESC LIMIT 100;
-        `;
-        careerQuery = `
-          SELECT r.username, p.badge, r.career_score AS score, r.games_played 
-          FROM room_scores r 
-          LEFT JOIN players p ON r.username = p.username 
-          WHERE r.room_code = $1 
-          ORDER BY r.career_score DESC LIMIT 100;
-        `;
-        params = [roomScope];
-      }
+      highQuery = `
+        SELECT r.username, p.badge, r.high_score AS score, r.games_played
+        FROM room_scores r
+        LEFT JOIN players p ON r.username = p.username
+        WHERE r.room_code = $1
+        ORDER BY r.high_score DESC LIMIT 100;
+      `;
+      careerQuery = `
+        SELECT r.username, p.badge, r.career_score AS score, r.games_played
+        FROM room_scores r
+        LEFT JOIN players p ON r.username = p.username
+        WHERE r.room_code = $1
+        ORDER BY r.career_score DESC LIMIT 100;
+      `;
+      params = [roomScope];
     }
 
     const highScores = (await pool.query(highQuery, params)).rows;
@@ -634,35 +630,35 @@ function getStreakLabel(streak) {
 }
 
 const ACHIEVEMENTS_DEF = {
-  'flawless': { name: 'Flawless Victory', icon: '🎯', desc: 'Answer every question correctly in a match' },
-  'lightning': { name: 'Lightning Fast', icon: '💨', desc: 'Submit a correct answer in under 1.0s' },
-  'elevator': { name: 'The Elevator', icon: '🧗‍♂️', desc: 'Climb 5+ spots during final 3 questions' },
-  'ice': { name: 'Ice in the Veins', icon: '🧊', desc: 'Win match on the very last question' },
-  'lucky': { name: 'Lucky Guess', icon: '🍀', desc: 'Correct answer with <1s remaining' },
-  'speed_demon': { name: 'Speed Demon', icon: '⚡', desc: 'Answer correctly in under 1.5s' },
-  'comeback': { name: 'The Comeback Kid', icon: '🛡️', desc: 'Climb from bottom 50% to top 3' },
-  'brainiac': { name: 'Brainiac', icon: '🧠', desc: 'Answer 3 hard questions correctly in a match' },
-  'sniper': { name: 'Sniper', icon: '🎯', desc: 'Avg reaction <2s with 80%+ accuracy' },
-  'last_hero': { name: 'Last Second Hero', icon: '⏰', desc: 'Correct within final 0.5s three times' },
-  'neck_neck': { name: 'Neck and Neck', icon: '🤝', desc: 'Finish match tied for 1st place' },
-  'clean_sweep': { name: 'Clean Sweep', icon: '🧹', desc: 'Get a correct answer where <20% of room did' },
-  'wave_rider': { name: 'Wave Rider', icon: '🌊', desc: 'Move up/down rank 3+ times and finish Top 3' },
-  'streak_master': { name: 'Streak Master', icon: '🔥', desc: 'Maintain streak across games' },
-  'magma': { name: 'Magma Flow', icon: '🌋', desc: 'Reach a 2.0x streak multiplier (10 streak)' },
-  'wall': { name: 'The Wall', icon: '🧱', desc: 'Maintain active streak for 5 games' },
-  'double_trouble': { name: 'Double Trouble', icon: '💥', desc: 'Earn two streak boosts in one match' },
-  'space_cadet': { name: 'Space Cadet', icon: '🚀', desc: 'Cross 10,000 Career XP' },
-  'snack_master': { name: 'Snack Master', icon: '🍕', desc: 'Cross 30,000 Career XP' },
-  'trailblazer': { name: 'Trailblazer', icon: '🤠', desc: 'Cross 75,000 Career XP' },
-  'speed_racer': { name: 'Speed Racer', icon: '🏎️', desc: 'Cross 175,000 Career XP' },
-  'clever_fox': { name: 'Clever Fox', icon: '🦊', desc: 'Cross 400,000 Career XP' },
-  'monarch': { name: 'Trivia Monarch', icon: '👑', desc: 'Cross 1,000,000 Career XP' },
-  'night_owl': { name: 'Night Owl', icon: '🦉', desc: 'Play a match past 9:00 PM' },
-  'early_bird': { name: 'Early Bird', icon: '🌱', desc: 'Play a match before 10:00 AM' },
-  'marathon': { name: 'Marathon Runner', icon: '🕹️', desc: 'Complete 10 matches in one day' },
-  'high_roller': { name: 'High Roller', icon: '🌟', desc: 'Score over 8,000 points in a single match' },
-  'centurion': { name: 'Centurion', icon: '🏆', desc: 'Complete 100 lifetime matches' },
-  'gold_digger': { name: 'Gold Digger', icon: '🥇', desc: 'Secure 1st place in 5 different matches' }
+  flawless: { name: 'Flawless Victory', icon: '🎯', desc: 'Answer every question correctly in a match' },
+  lightning: { name: 'Lightning Fast', icon: '💨', desc: 'Submit a correct answer in under 1.0s' },
+  elevator: { name: 'The Elevator', icon: '🧗‍♂️', desc: 'Climb 5+ spots during final 3 questions' },
+  ice: { name: 'Ice in the Veins', icon: '🧊', desc: 'Win match on the very last question' },
+  lucky: { name: 'Lucky Guess', icon: '🍀', desc: 'Correct answer with <1s remaining' },
+  speed_demon: { name: 'Speed Demon', icon: '⚡', desc: 'Answer correctly in under 1.5s' },
+  comeback: { name: 'The Comeback Kid', icon: '🛡️', desc: 'Climb from bottom 50% to top 3' },
+  brainiac: { name: 'Brainiac', icon: '🧠', desc: 'Answer 3 hard questions correctly in a match' },
+  sniper: { name: 'Sniper', icon: '🎯', desc: 'Avg reaction <2s with 80%+ accuracy' },
+  last_hero: { name: 'Last Second Hero', icon: '⏰', desc: 'Correct within final 0.5s three times' },
+  neck_neck: { name: 'Neck and Neck', icon: '🤝', desc: 'Finish match tied for 1st place' },
+  clean_sweep: { name: 'Clean Sweep', icon: '🧹', desc: 'Get a correct answer where <20% of room did' },
+  wave_rider: { name: 'Wave Rider', icon: '🌊', desc: 'Move up/down rank 3+ times and finish Top 3' },
+  streak_master: { name: 'Streak Master', icon: '🔥', desc: 'Maintain streak across games' },
+  magma: { name: 'Magma Flow', icon: '🌋', desc: 'Reach a 2.0x streak multiplier (10 streak)' },
+  wall: { name: 'The Wall', icon: '🧱', desc: 'Maintain active streak for 5 games' },
+  double_trouble: { name: 'Double Trouble', icon: '💥', desc: 'Earn two streak boosts in one match' },
+  space_cadet: { name: 'Space Cadet', icon: '🚀', desc: 'Cross 10,000 Career XP' },
+  snack_master: { name: 'Snack Master', icon: '🍕', desc: 'Cross 30,000 Career XP' },
+  trailblazer: { name: 'Trailblazer', icon: '🤠', desc: 'Cross 75,000 Career XP' },
+  speed_racer: { name: 'Speed Racer', icon: '🏎️', desc: 'Cross 175,000 Career XP' },
+  clever_fox: { name: 'Clever Fox', icon: '🦊', desc: 'Cross 400,000 Career XP' },
+  monarch: { name: 'Trivia Monarch', icon: '👑', desc: 'Cross 1,000,000 Career XP' },
+  night_owl: { name: 'Night Owl', icon: '🦉', desc: 'Play a match past 9:00 PM' },
+  early_bird: { name: 'Early Bird', icon: '🌱', desc: 'Play a match before 10:00 AM' },
+  marathon: { name: 'Marathon Runner', icon: '🕹️', desc: 'Complete 10 matches in one day' },
+  high_roller: { name: 'High Roller', icon: '🌟', desc: 'Score over 8,000 points in a single match' },
+  centurion: { name: 'Centurion', icon: '🏆', desc: 'Complete 100 lifetime matches' },
+  gold_digger: { name: 'Gold Digger', icon: '🥇', desc: 'Secure 1st place in 5 different matches' }
 };
 
 /* =========================================================
@@ -690,7 +686,7 @@ function seedDemoBots(room, count = 50) {
     const id = `bot_${i + 1}`;
     const name = BOT_NAMES[i];
     const badge = BOT_BADGES[i % BOT_BADGES.length];
-    const skill = parseFloat((0.45 + (Math.random() * 0.45)).toFixed(2));
+    const skill = parseFloat((0.45 + Math.random() * 0.45).toFixed(2));
 
     room.activeSockets[id] = {
       username: name,
@@ -734,7 +730,7 @@ function scheduleBotAnswers(room, correctIdx) {
       const isCorrect = Math.random() < p.skill;
       let chosenAnswer = correctIdx;
       if (!isCorrect) {
-        const wrongAnswers = [0, 1, 2, 3].filter(idx => idx !== correctIdx);
+        const wrongAnswers = [0, 1, 2, 3].filter((idx) => idx !== correctIdx);
         chosenAnswer = wrongAnswers[Math.floor(Math.random() * wrongAnswers.length)];
       }
 
@@ -749,7 +745,7 @@ function scheduleBotAnswers(room, correctIdx) {
       }
 
       const totalPlayers = Object.keys(room.activeSockets).length;
-      const answeredPlayers = Object.values(room.activeSockets).filter(pl => pl.currentAnswer !== null).length;
+      const answeredPlayers = Object.values(room.activeSockets).filter((pl) => pl.currentAnswer !== null).length;
 
       io.to(room.code).emit('game:submission_update', {
         username: p.username,
@@ -809,15 +805,13 @@ io.on('connection', (socket) => {
             [cleanUser, cleanPin, '']
           );
         }
-      } else {
-        if (memoryPlayers[cleanUser]) {
-          if (memoryPlayers[cleanUser].pin !== cleanPin) {
-            return socket.emit('player:auth_error', `Username "${cleanUser}" taken. Enter correct PIN.`);
-          }
-          playerProfile = memoryPlayers[cleanUser];
-        } else {
-          memoryPlayers[cleanUser] = playerProfile;
+      } else if (memoryPlayers[cleanUser]) {
+        if (memoryPlayers[cleanUser].pin !== cleanPin) {
+          return socket.emit('player:auth_error', `Username "${cleanUser}" taken. Enter correct PIN.`);
         }
+        playerProfile = memoryPlayers[cleanUser];
+      } else {
+        memoryPlayers[cleanUser] = playerProfile;
       }
 
       const previousState = removeExistingPlayerSockets(cleanUser, socket.id);
@@ -859,11 +853,13 @@ io.on('connection', (socket) => {
 
       if (room.roundActive && room.currentQuestionIndex >= 0 && room.activeQuestions[room.currentQuestionIndex]) {
         const currentQ = room.activeQuestions[room.currentQuestionIndex];
-        const connectedList = Object.values(room.activeSockets).map(p => ({
+        const connectedList = Object.values(room.activeSockets).map((p) => ({
           name: p.username,
           badge: p.badge,
           answered: p.currentAnswer !== null
         }));
+        const standings = getCurrentGameStandings(room);
+        const myRank = standings.findIndex((s) => s.id === socket.id) + 1;
 
         socket.emit('game:new_question', {
           category: currentQ.category,
@@ -877,7 +873,8 @@ io.on('connection', (socket) => {
           connectedPlayers: connectedList,
           alreadyAnswered: room.activeSockets[socket.id].currentAnswer !== null,
           sabotageEnergy: room.activeSockets[socket.id].sabotageEnergy,
-          sabotageEnabled: room.sabotageEnabled !== false
+          sabotageEnabled: room.sabotageEnabled !== false,
+          myRank: myRank
         });
       }
     } catch (err) {
@@ -906,7 +903,7 @@ io.on('connection', (socket) => {
         }
       }
 
-      const isValid = cleanBadge === '' || Object.values(ACHIEVEMENTS_DEF).some(a => a.icon === cleanBadge && unlocked.includes(a.name));
+      const isValid = cleanBadge === '' || Object.values(ACHIEVEMENTS_DEF).some((a) => a.icon === cleanBadge && unlocked.includes(a.name));
       if (isValid) {
         p.badge = cleanBadge;
         socket.emit('player:badge_updated', cleanBadge);
@@ -928,7 +925,7 @@ io.on('connection', (socket) => {
     const totalPlayers = standings.length;
     if (totalPlayers < 2) return;
 
-    const senderIndex = standings.findIndex(s => s.id === socket.id);
+    const senderIndex = standings.findIndex((s) => s.id === socket.id);
     const myRank = senderIndex + 1;
 
     if (myRank === 1) {
@@ -990,7 +987,7 @@ io.on('connection', (socket) => {
       socket.emit('player:answer_received', answerIndex);
 
       const totalPlayers = Object.keys(room.activeSockets).length;
-      const answeredPlayers = Object.values(room.activeSockets).filter(pl => pl.currentAnswer !== null).length;
+      const answeredPlayers = Object.values(room.activeSockets).filter((pl) => pl.currentAnswer !== null).length;
 
       io.to(room.code).emit('game:submission_update', {
         username: p.username,
@@ -1018,13 +1015,13 @@ io.on('connection', (socket) => {
         await pool.query('UPDATE room_scores SET high_score = 0;');
         await pool.query('UPDATE category_scores SET high_score = 0;');
       }
-      Object.keys(memoryPlayers).forEach(u => {
+      Object.keys(memoryPlayers).forEach((u) => {
         memoryPlayers[u].high_score = 0;
       });
-      Object.keys(memoryRoomScores).forEach(k => {
+      Object.keys(memoryRoomScores).forEach((k) => {
         memoryRoomScores[k].high_score = 0;
       });
-      Object.keys(memoryCategoryScores).forEach(k => {
+      Object.keys(memoryCategoryScores).forEach((k) => {
         memoryCategoryScores[k].high_score = 0;
       });
       socket.emit('host:action_feedback', 'Leaderboard high scores reset! Career XP and achievement badges have been preserved.');
@@ -1091,6 +1088,7 @@ io.on('connection', (socket) => {
         const cat = (q.category || '').toLowerCase();
         let matchCat = false;
         if (room.currentGameCategory === 'all') matchCat = true;
+        else if (room.currentGameCategory === 'christmas_quotes') matchCat = cat.includes('christmas movie quotes');
         else if (room.currentGameCategory === 'christmas') matchCat = cat.includes('christmas');
         else if (room.currentGameCategory === 'bible') matchCat = cat.includes('bible');
         else if (room.currentGameCategory === 'movie') matchCat = cat.includes('movie');
@@ -1113,7 +1111,8 @@ io.on('connection', (socket) => {
       });
 
       if (eligible.length === 0) {
-        const catOnly = masterQuestions.filter(q => (q.category || '').toLowerCase().includes(room.currentGameCategory));
+        const searchTerm = room.currentGameCategory === 'christmas_quotes' ? 'christmas' : room.currentGameCategory;
+        const catOnly = masterQuestions.filter((q) => (q.category || '').toLowerCase().includes(searchTerm));
         eligible = catOnly.length > 0 ? catOnly : masterQuestions;
       }
     }
@@ -1121,19 +1120,19 @@ io.on('connection', (socket) => {
     const requestedCount = parseInt(config.count, 10) || 10;
     if (!room.playedQuestionHashes) room.playedQuestionHashes = [];
 
-    let poolCandidates = eligible.filter(q => !room.playedQuestionHashes.includes(normalizeQuestionKey(q.question)));
+    let poolCandidates = eligible.filter((q) => !room.playedQuestionHashes.includes(normalizeQuestionKey(q.question)));
 
     if (poolCandidates.length < requestedCount) {
       const halfSize = Math.max(1, Math.floor(eligible.length / 2));
       room.playedQuestionHashes = room.playedQuestionHashes.slice(-halfSize);
-      poolCandidates = eligible.filter(q => !room.playedQuestionHashes.includes(normalizeQuestionKey(q.question)));
+      poolCandidates = eligible.filter((q) => !room.playedQuestionHashes.includes(normalizeQuestionKey(q.question)));
       if (poolCandidates.length === 0) poolCandidates = eligible;
     }
 
     const shuffled = shuffle(poolCandidates);
     const selected = shuffled.slice(0, Math.min(requestedCount, shuffled.length));
 
-    selected.forEach(q => {
+    selected.forEach((q) => {
       room.playedQuestionHashes.push(normalizeQuestionKey(q.question));
     });
 
@@ -1194,7 +1193,7 @@ io.on('connection', (socket) => {
 
       if (room.roundActive) {
         const totalPlayers = Object.keys(room.activeSockets).length;
-        const answeredPlayers = Object.values(room.activeSockets).filter(pl => pl.currentAnswer !== null).length;
+        const answeredPlayers = Object.values(room.activeSockets).filter((pl) => pl.currentAnswer !== null).length;
         if (totalPlayers > 0 && answeredPlayers >= totalPlayers) {
           clearInterval(room.questionTimer);
           clearDemoBotTimeouts(room);
@@ -1226,7 +1225,7 @@ function startNextQuestion(room) {
   room.timeLeft = QUESTION_DURATION;
   room.questionStartTime = Date.now();
 
-  const connectedList = Object.values(room.activeSockets).map(p => ({
+  const connectedList = Object.values(room.activeSockets).map((p) => ({
     name: p.username,
     badge: p.badge,
     answered: false
@@ -1246,12 +1245,12 @@ function startNextQuestion(room) {
     sabotageEnabled: room.sabotageEnabled !== false
   });
 
+  const standings = getCurrentGameStandings(room);
   Object.keys(room.activeSockets).forEach((sockId) => {
     const sock = io.sockets.sockets.get(sockId);
     if (sock) {
       const p = room.activeSockets[sockId];
-      const standings = getCurrentGameStandings(room);
-      const myRank = standings.findIndex(s => s.id === sockId) + 1;
+      const myRank = standings.findIndex((s) => s.id === sockId) + 1;
 
       sock.emit('game:new_question', {
         category: currentQ.category,
@@ -1298,7 +1297,7 @@ function endRound(room) {
 
   const currentQ = room.activeQuestions[room.currentQuestionIndex];
   const correctIdx = currentQ.answer;
-  const isFinalThree = (room.activeQuestions.length - (room.currentQuestionIndex + 1)) < 3;
+  const isFinalThree = room.activeQuestions.length - (room.currentQuestionIndex + 1) < 3;
   const isHardQ = (currentQ.category || '').toLowerCase().includes('hard');
 
   const distribution = currentQ.options.map(() => 0);
@@ -1369,7 +1368,9 @@ function endRound(room) {
   });
 
   const nextRankings = {};
-  leaderboard.forEach((p, idx) => { nextRankings[p.name] = idx + 1; });
+  leaderboard.forEach((p, idx) => {
+    nextRankings[p.name] = idx + 1;
+  });
   room.previousRankings = nextRankings;
 
   const isMilestone = totalQuestions > 10 && finishedQuestionNum % 10 === 0 && finishedQuestionNum < totalQuestions;
@@ -1448,7 +1449,7 @@ function calculateSuperlatives(room, standings) {
 
   let gunslinger = null;
   let bestAvgTime = Infinity;
-  players.forEach(p => {
+  players.forEach((p) => {
     if (p.reactionTimes && p.reactionTimes.length > 0) {
       const avg = p.reactionTimes.reduce((a, b) => a + b, 0) / p.reactionTimes.length;
       if (avg < bestAvgTime) {
@@ -1460,7 +1461,7 @@ function calculateSuperlatives(room, standings) {
 
   let clutch = null;
   let maxClutchPts = 0;
-  players.forEach(p => {
+  players.forEach((p) => {
     if (p.finalQuestionsPoints > maxClutchPts) {
       maxClutchPts = p.finalQuestionsPoints;
       clutch = { name: p.username, badge: p.badge, stat: `+${maxClutchPts} pts late` };
@@ -1505,12 +1506,12 @@ async function evaluateAchievements(p, matchRank, totalPlayers, room) {
   }
 
   if (p.correctAnswersCount === room.activeQuestions.length && room.activeQuestions.length > 0) unlock('flawless');
-  if (p.reactionTimes.some(t => t < 1.0)) unlock('lightning');
+  if (p.reactionTimes.some((t) => t < 1.0)) unlock('lightning');
   if (p.answerTimeLeft <= 1 && p.currentAnswer !== null) unlock('lucky');
-  if (p.reactionTimes.some(t => t < 1.5)) unlock('speed_demon');
+  if (p.reactionTimes.some((t) => t < 1.5)) unlock('speed_demon');
   if (p.hardQuestionsCorrect >= 3) unlock('brainiac');
-  const avgReact = p.reactionTimes.length ? (p.reactionTimes.reduce((a,b)=>a+b,0)/p.reactionTimes.length) : 99;
-  const accuracy = p.totalQuestionsAnswered ? (p.correctAnswersCount / p.totalQuestionsAnswered) : 0;
+  const avgReact = p.reactionTimes.length ? p.reactionTimes.reduce((a, b) => a + b, 0) / p.reactionTimes.length : 99;
+  const accuracy = p.totalQuestionsAnswered ? p.correctAnswersCount / p.totalQuestionsAnswered : 0;
   if (avgReact < 2.0 && accuracy >= 0.8) unlock('sniper');
   if (p.answerTimeLeft <= 0.5) unlock('last_hero');
   if (p.correctAnswersCount === room.activeQuestions.length) unlock('clean_sweep');
@@ -1581,7 +1582,7 @@ async function finishGameAndSaveStats(room) {
       if (pool) {
         try {
           await pool.query(
-            `UPDATE players 
+            `UPDATE players
              SET high_score = GREATEST(high_score, $1),
                  career_score = career_score + $1,
                  games_played = games_played + 1,
@@ -1661,11 +1662,11 @@ async function finishGameAndSaveStats(room) {
       const p = room.activeSockets[sockId];
       const rankIndex = standings.findIndex((item) => item.id === sockId);
 
-      const fastestTime = (p && p.reactionTimes && p.reactionTimes.length > 0)
+      const fastestTime = p && p.reactionTimes && p.reactionTimes.length > 0
         ? Math.min(...p.reactionTimes)
         : null;
 
-      const accuracyPct = (p && totalQuestions > 0)
+      const accuracyPct = p && totalQuestions > 0
         ? Math.round((p.correctAnswersCount / totalQuestions) * 100)
         : 0;
 
@@ -1686,7 +1687,7 @@ async function finishGameAndSaveStats(room) {
           correctCount: p ? p.correctAnswersCount : 0,
           totalQuestions: totalQuestions,
           accuracy: accuracyPct,
-          bestStreak: p ? (p.bestStreak || p.streak || 0) : 0,
+          bestStreak: p ? p.bestStreak || p.streak || 0 : 0,
           fastestReaction: fastestTime,
           roomName: room.name,
           categoryName: room.currentGameCategory
