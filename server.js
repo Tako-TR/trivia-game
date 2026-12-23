@@ -1258,7 +1258,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('host:start_draw', ({ roomCode, prompt }) => {
+  socket.on('host:start_draw', ({ roomCode, prompt, resetSession } = {}) => {
     const code = (roomCode || 'ROOM1').trim().toUpperCase();
     const room = getOrCreateRoom(code);
     if (!room) return;
@@ -1269,9 +1269,23 @@ io.on('connection', (socket) => {
     clearDemoBotTimeouts(room);
     room.roundActive = false;
 
-    const chosenPrompt = prompt && prompt.trim()
-      ? prompt.trim()
-      : DRAW_PROMPTS[Math.floor(Math.random() * DRAW_PROMPTS.length)];
+    if (resetSession) {
+      room.draw.roundNumber = 0;
+      room.draw.usedPrompts = [];
+      Object.values(room.activeSockets).forEach((p) => {
+        p.score = 0;
+      });
+    }
+
+    let chosenPrompt = prompt && prompt.trim() ? prompt.trim() : '';
+    if (!chosenPrompt) {
+      const available = DRAW_PROMPTS.filter((item) => !room.draw.usedPrompts.includes(item));
+      const poolList = available.length > 0 ? available : DRAW_PROMPTS;
+      if (available.length === 0) room.draw.usedPrompts = [];
+      chosenPrompt = poolList[Math.floor(Math.random() * poolList.length)];
+    }
+    room.draw.usedPrompts.push(chosenPrompt);
+    room.draw.roundNumber += 1;
 
     room.draw.active = true;
     room.draw.phase = 'drawing';
@@ -1283,6 +1297,7 @@ io.on('connection', (socket) => {
     room.draw.timeLeft = DRAW_TIME_SECONDS;
 
     io.to(room.code).emit('draw:start', {
+      roundNumber: room.draw.roundNumber,
       prompt: chosenPrompt,
       timeLeft: room.draw.timeLeft
     });
@@ -1933,6 +1948,7 @@ function startNextDrawWave(room) {
   const entries = waveIds.map((id) => room.draw.submissions[id]).filter(Boolean);
 
   io.to(room.code).emit('draw:wave_vote', {
+    roundNumber: room.draw.roundNumber,
     prompt: room.draw.prompt,
     waveNumber: room.draw.currentWaveIndex + 1,
     totalWaves: room.draw.waves.length,
@@ -1965,8 +1981,11 @@ function startNextDrawWave(room) {
         }
       });
 
+      const hasMoreWaves = room.draw.currentWaveIndex + 1 < room.draw.waves.length;
       room.draw.phase = 'results';
       io.to(room.code).emit('draw:wave_results', {
+        roundNumber: room.draw.roundNumber,
+        hasMoreWaves,
         entries,
         topVotes,
         leaderboard: getCurrentGameStandings(room)
