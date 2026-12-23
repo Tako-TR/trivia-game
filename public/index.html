@@ -1757,9 +1757,9 @@
       const p3 = players[2] || null;
 
       let html = '';
-      if (p2) html += `<div class="p-slot second"><span class="p-icon">${p2.badge || '🥈'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
-      if (p1) html += `<div class="p-slot first"><span class="p-icon">${p1.badge || '👑'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
-      if (p3) html += `<div class="p-slot third"><span class="p-icon">${p3.badge || '🥉'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
+      if (p2) html += `<div class="podium-slot second"><span class="p-icon">${p2.badge || '🥈'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
+      if (p1) html += `<div class="podium-slot first"><span class="p-icon">${p1.badge || '👑'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
+      if (p3) html += `<div class="podium-slot third"><span class="p-icon">${p3.badge || '🥉'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
 
       playerPodiumArea.innerHTML = html;
     }
@@ -1778,7 +1778,7 @@
     }
 
     /* =========================================================
-       DRAW SHOWDOWN PLAYER CANVAS & VOTING
+       DRAW SHOWDOWN PLAYER CANVAS & VOTING (MULTI-ROUND)
     ========================================================= */
     const drawScreen = document.getElementById('draw-screen');
     const drawVoteScreen = document.getElementById('draw-vote-screen');
@@ -1870,12 +1870,14 @@
       drawScreen.classList.remove('hidden');
 
       drawSubmitted = false;
+      hasVotedThisWave = false;
       btnDrawSubmit.disabled = false;
       btnDrawSubmit.style.opacity = '1';
       drawStatus.classList.add('hidden');
       resetDrawCanvas();
 
-      document.getElementById('draw-prompt-text').textContent = `Draw: ${data.prompt}`;
+      const roundLabel = data.roundNumber ? `Round ${data.roundNumber}: ` : '';
+      document.getElementById('draw-prompt-text').textContent = `${roundLabel}Draw ${data.prompt}`;
       document.getElementById('draw-timer').textContent = data.timeLeft;
     });
 
@@ -1893,7 +1895,8 @@
       drawVoteScreen.classList.remove('hidden');
       hasVotedThisWave = false;
       drawVoteStatus.textContent = '';
-      document.getElementById('draw-vote-badge').textContent = `Wave ${data.waveNumber}/${data.totalWaves}`;
+      const roundPrefix = data.roundNumber ? `R${data.roundNumber} ` : '';
+      document.getElementById('draw-vote-badge').textContent = `${roundPrefix}Wave ${data.waveNumber}/${data.totalWaves}`;
       document.getElementById('draw-vote-timer').textContent = data.timeLeft;
       drawVoteGrid.innerHTML = '';
 
@@ -1927,8 +1930,12 @@
       drawVoteStatus.textContent = msg;
     });
 
-    socket.on('draw:wave_results', () => {
-      drawVoteStatus.textContent = 'Wave finished. Points added!';
+    socket.on('draw:wave_results', (data) => {
+      if (data.hasMoreWaves) {
+        drawVoteStatus.textContent = 'Wave finished. Points added!';
+      } else {
+        drawVoteStatus.textContent = `Round ${data.roundNumber || 1} finished. Waiting for host...`;
+      }
     });
 
     socket.on('draw:ended', () => {
