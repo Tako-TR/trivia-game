@@ -247,6 +247,8 @@ function getOrCreateRoom(rawRoomCode) {
       draw: {
         active: false,
         phase: 'idle',
+        roundNumber: 0,
+        usedPrompts: [],
         prompt: '',
         submissions: {},
         waves: [],
