@@ -933,6 +933,11 @@
                 <button id="btn-start-demo-50" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color: #070b14; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);">⚡ Mega Demo (50 Bots)</button>
               </div>
 
+              <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+                <input id="draw-prompt-input" type="text" placeholder="Optional custom draw prompt (blank = random)" style="flex:1; background:#070b14; color:#f8fafc; border:1.5px solid #334155; border-radius:10px; padding:0.6rem 0.75rem; font-size:0.85rem; outline:none;">
+                <button id="btn-start-draw" style="background:linear-gradient(135deg, #ec4899, #8b5cf6); color:#fff; font-weight:900; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);">Start Draw Showdown</button>
+              </div>
+
               <div class="host-links">
                 <a href="/add.html" class="host-link-btn">+ Add Questions</a>
                 <a href="/manage.html" class="host-link-btn">⚙ Question Editor & Generator</a>
@@ -1154,6 +1159,28 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- 5. DRAW SHOWDOWN HOST SCREEN -->
+    <div id="host-draw-screen" class="tv-broadcast-screen hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span id="host-draw-phase" style="background:rgba(236,72,153,0.2); border:1.5px solid #ec4899; color:#f472b6; font-weight:900; padding:6px 16px; border-radius:9999px; font-size:0.95rem;">DRAW SHOWDOWN</span>
+          <span id="host-draw-wave-label" style="margin-left:0.75rem; color:#94a3b8; font-weight:800;"></span>
+        </div>
+        <span id="host-draw-timer" style="font-size:2.6rem; font-weight:900; color:var(--gold);">35</span>
+        <div style="display:flex; gap:0.5rem;">
+          <button id="btn-draw-next-wave" class="toggle-pill" style="display:none;">Next Wave</button>
+          <button id="btn-draw-stop" class="btn-stop-broadcast">End Draw</button>
+        </div>
+      </div>
+
+      <div class="tv-question-box" style="min-height:95px; margin:0.6rem 0;">
+        <p id="host-draw-prompt" class="tv-question-text" style="font-size:clamp(1.6rem, 2.8vw, 2.4rem);">Prompt</p>
+        <p id="host-draw-substatus" style="color:#94a3b8; font-weight:700; margin:0.35rem 0 0;">0 / 0 Submitted</p>
+      </div>
+
+      <div id="host-draw-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; flex:1; align-content:start; overflow-y:auto; padding:0.25rem;"></div>
     </div>
   </div>
 
@@ -1452,7 +1479,7 @@
         const li = document.createElement('li');
         li.style.cssText = 'background:var(--panel-bg); backdrop-filter: blur(14px); padding:12px 18px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; font-weight:800; border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 4px 12px rgba(0,0,0,0.3);';
         const badgeStr = p.badge ? `${p.badge} ` : '';
-        li.innerHTML = `<span>#${idx + 1}${badgeStr}${p.username} (${p.games_played || 1} games)</span><strong style="color:var(--cyan);">${Number(p.score).toLocaleString()} pts</strong>`;
+        li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.username} (${p.games_played || 1} games)</span><strong style="color:var(--cyan);">${Number(p.score).toLocaleString()} pts</strong>`;
         hallOfFameList.appendChild(li);
       });
     }
@@ -1628,7 +1655,7 @@
 
     window.kickPlayer = function(username) {
       const displayName = ROOM_NAMES[currentRoomCode] || currentRoomCode;
-      if (confirm(`Kick ${username} from${displayName}?`)) {
+      if (confirm(`Kick ${username} from ${displayName}?`)) {
         socket.emit('host:kick_player', username);
       }
     };
@@ -1641,6 +1668,7 @@
       hostRoundEnd.classList.add('hidden');
       hostMilestone.classList.add('hidden');
       hostGameOver.classList.add('hidden');
+      hostDrawScreen.classList.add('hidden');
       hostGame.classList.remove('hidden');
 
       const catLower = (data.category || '').toLowerCase();
@@ -1768,7 +1796,7 @@
         }
 
         const badgeStr = p.badge ? `${p.badge} ` : '';
-        li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.name}${flameHtml}${deltaHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
+        li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.name}${flameHtml} ${deltaHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
         hostLeaderboard.appendChild(li);
       });
 
@@ -1811,7 +1839,7 @@
         const li = document.createElement('li');
         let flameHtml = p.streak >= 2 ? `<span class="tv-streak-tag">🔥 ${p.streak}</span>` : '';
         const badgeStr = p.badge ? `${p.badge} ` : '';
-        li.innerHTML = `<span>#${idx + 1}${badgeStr}${p.name}${flameHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
+        li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.name}${flameHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
         hostMilestoneLeaderboard.appendChild(li);
       });
 
@@ -1823,6 +1851,7 @@
       hostGame.classList.add('hidden');
       hostMilestone.classList.add('hidden');
       hostRoundEnd.classList.add('hidden');
+      hostDrawScreen.classList.add('hidden');
       hostGameOver.classList.remove('hidden');
 
       lastCompletedMatchData = data;
@@ -1837,7 +1866,7 @@
         const li = document.createElement('li');
         let flameHtml = p.streak >= 2 ? `<span class="tv-streak-tag">🔥 ${p.streak}</span>` : '';
         const badgeStr = p.badge ? `${p.badge} ` : '';
-        li.innerHTML = `<span>#${idx + 1}${badgeStr}${p.name}${flameHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
+        li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.name}${flameHtml}</span><strong style="color:var(--cyan);">${p.score} pts</strong>`;
         hostGameoverLeaderboard.appendChild(li);
       });
 
@@ -1928,6 +1957,108 @@
           socket.emit('host:stop_game', currentRoomCode);
         }
       });
+    });
+
+    /* =========================================================
+       DRAW SHOWDOWN HOST CONTROLS & EVENTS
+    ========================================================= */
+    const hostDrawScreen = document.getElementById('host-draw-screen');
+    const hostDrawPrompt = document.getElementById('host-draw-prompt');
+    const hostDrawPhase = document.getElementById('host-draw-phase');
+    const hostDrawWaveLabel = document.getElementById('host-draw-wave-label');
+    const hostDrawTimer = document.getElementById('host-draw-timer');
+    const hostDrawSubstatus = document.getElementById('host-draw-substatus');
+    const hostDrawGrid = document.getElementById('host-draw-grid');
+    const btnDrawNextWave = document.getElementById('btn-draw-next-wave');
+
+    document.getElementById('btn-start-draw').addEventListener('click', () => {
+      initAudio();
+      const prompt = document.getElementById('draw-prompt-input').value;
+      socket.emit('host:start_draw', { roomCode: currentRoomCode, prompt });
+    });
+
+    btnDrawNextWave.addEventListener('click', () => {
+      socket.emit('host:next_draw_wave', currentRoomCode);
+    });
+
+    document.getElementById('btn-draw-stop').addEventListener('click', () => {
+      socket.emit('host:stop_draw', currentRoomCode);
+    });
+
+    socket.on('draw:start', (data) => {
+      cancelAutoStart();
+      stopAllAutoScroll();
+      hostLobbyView.classList.add('hidden');
+      hostGame.classList.add('hidden');
+      hostRoundEnd.classList.add('hidden');
+      hostMilestone.classList.add('hidden');
+      hostGameOver.classList.add('hidden');
+      hostDrawScreen.classList.remove('hidden');
+
+      hostDrawPhase.textContent = 'DRAWING PHASE';
+      hostDrawWaveLabel.textContent = '';
+      hostDrawPrompt.textContent = `Draw: ${data.prompt}`;
+      hostDrawTimer.textContent = data.timeLeft;
+      hostDrawSubstatus.textContent = 'Waiting for drawings...';
+      hostDrawGrid.innerHTML = '';
+      btnDrawNextWave.style.display = 'none';
+    });
+
+    socket.on('draw:submission_count', (data) => {
+      hostDrawSubstatus.textContent = `${data.submittedCount} / ${data.totalPlayers} Drawings Submitted`;
+    });
+
+    socket.on('draw:timer_tick', (data) => {
+      hostDrawTimer.textContent = data.timeLeft;
+      if (data.timeLeft <= 3 && data.timeLeft > 0) {
+        playTickSound(true);
+      }
+    });
+
+    socket.on('draw:wave_vote', (data) => {
+      hostDrawPhase.textContent = 'CROWD VOTING';
+      hostDrawWaveLabel.textContent = `Wave ${data.waveNumber} of ${data.totalWaves}`;
+      hostDrawTimer.textContent = data.timeLeft;
+      hostDrawSubstatus.textContent = 'Vote on your phone (no voting for your own drawing)';
+      btnDrawNextWave.style.display = 'inline-block';
+      hostDrawGrid.innerHTML = '';
+
+      data.entries.forEach((e) => {
+        const card = document.createElement('div');
+        card.id = `host-draw-card-${e.id}`;
+        card.style.cssText = 'background:rgba(15,23,42,0.9); border:2px solid #334155; border-radius:14px; padding:0.75rem; text-align:center;';
+        card.innerHTML = `
+          <img src="${e.dataUrl}" style="width:100%; max-height:200px; object-fit:contain; background:#ffffff; border-radius:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.45rem; font-weight:800;">
+            <span>${e.badge ? `${e.badge} ` : ''}${e.name}</span>
+            <span id="host-draw-votes-${e.id}" style="color:var(--cyan);">0 votes</span>
+          </div>
+        `;
+        hostDrawGrid.appendChild(card);
+      });
+    });
+
+    socket.on('draw:vote_update', (data) => {
+      const el = document.getElementById(`host-draw-votes-${data.targetId}`);
+      if (el) el.textContent = `${data.votes} vote${data.votes === 1 ? '' : 's'}`;
+    });
+
+    socket.on('draw:wave_results', (data) => {
+      hostDrawPhase.textContent = 'WAVE RESULTS';
+      hostDrawSubstatus.textContent = 'Points awarded. Click Next Wave to continue.';
+      playRevealSound();
+      data.entries.forEach((e) => {
+        const card = document.getElementById(`host-draw-card-${e.id}`);
+        if (card && data.topVotes > 0 && e.votes === data.topVotes) {
+          card.style.borderColor = '#10b981';
+          card.style.boxShadow = '0 0 24px rgba(16,185,129,0.5)';
+        }
+      });
+    });
+
+    socket.on('draw:ended', () => {
+      hostDrawScreen.classList.add('hidden');
+      hostLobbyView.classList.remove('hidden');
     });
 
     function initializeHostSession() {
