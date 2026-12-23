@@ -161,6 +161,24 @@ const ROOM_NAMES = {
   ROOM5: 'Sandusky',
   ROOM6: 'Northwood'
 };
+const DRAW_WAVE_SIZE = 6; // Change to 8 or 12 if you want larger grids
+const DRAW_TIME_SECONDS = 35;
+const DRAW_VOTE_SECONDS = 15;
+
+const DRAW_PROMPTS = [
+  'Santa riding a dirt bike',
+  'A penguin eating a taco',
+  'A snowman melting at the beach',
+  'A reindeer driving a monster truck',
+  'An elf lifting weights',
+  'A gingerbread man running away',
+  'A dog dressed as a turkey',
+  'A dinosaur opening Christmas presents',
+  'A cat knocking over a Christmas tree',
+  'A superhero baking cookies',
+  'A shark wearing a winter scarf',
+  'A pizza slice playing basketball'
+];
 
 const rooms = {};
 
