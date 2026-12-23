@@ -970,6 +970,39 @@
         </div>
       </div>
     </div>
+
+    <!-- DRAW SHOWDOWN: DRAWING PAD -->
+    <div id="draw-screen" class="hidden" style="text-align:center;">
+      <div class="game-meta-row">
+        <div class="badge" style="border-color:#ec4899; color:#f472b6;">Draw Showdown</div>
+        <div id="draw-timer" class="timer">35</div>
+      </div>
+      <div class="question-box-card" style="margin:0.5rem 0;">
+        <p id="draw-prompt-text">Draw something</p>
+      </div>
+
+      <canvas id="draw-canvas" width="320" height="320" style="width:100%; max-width:320px; background:#ffffff; border:3px solid #38bdf8; border-radius:12px; touch-action:none; margin:0 auto; display:block;"></canvas>
+
+      <div style="display:flex; justify-content:center; align-items:center; gap:0.5rem; margin:0.65rem 0; flex-wrap:wrap;">
+        <input type="color" id="draw-color" value="#111827" style="width:40px; height:36px; border:none; border-radius:6px; background:none;">
+        <input type="range" id="draw-size" min="2" max="16" value="5" style="width:110px;">
+        <button type="button" id="btn-draw-clear" class="tab-btn">Clear</button>
+      </div>
+
+      <button type="button" id="btn-draw-submit" style="width:100%; background:#10b981; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:900; font-size:1rem; cursor:pointer;">Submit Drawing</button>
+      <p id="draw-status" class="badge hidden" style="margin-top:0.5rem; width:100%; text-align:center;">Drawing Submitted</p>
+    </div>
+
+    <!-- DRAW SHOWDOWN: CROWD VOTING -->
+    <div id="draw-vote-screen" class="hidden" style="text-align:center;">
+      <div class="game-meta-row">
+        <div id="draw-vote-badge" class="badge">Wave 1</div>
+        <div id="draw-vote-timer" class="timer">15</div>
+      </div>
+      <p style="font-size:0.9rem; color:#94a3b8; margin:0.35rem 0;">Tap the best drawing (you cannot vote for your own):</p>
+      <div id="draw-vote-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.5rem;"></div>
+      <p id="draw-vote-status" style="margin-top:0.6rem; font-weight:800; color:#38bdf8;"></p>
+    </div>
   </div>
 
   <!-- ACHIEVEMENT EXPLANATION & EQUIP MODAL -->
@@ -1288,6 +1321,8 @@
       resultsScreen.classList.add('hidden');
       gameScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
       lobbyScreen.classList.remove('hidden');
       loadLobbyLeaderboards();
       haptic(30);
@@ -1410,6 +1445,8 @@
       lobbyScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
       resultsScreen.classList.add('hidden');
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
       playerPodiumArea.classList.add('hidden');
       mobileAwardNotice.classList.add('hidden');
       playerReceiptContainer.classList.add('hidden');
@@ -1555,6 +1592,8 @@
       clearBodyFlashes();
       gameScreen.classList.add('hidden');
       milestoneScreen.classList.add('hidden');
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
       resultsScreen.classList.remove('hidden');
       sabotageOverlay.classList.add('hidden');
       myCurrentRank = null;
@@ -1737,6 +1776,167 @@
         targetElement.appendChild(li);
       });
     }
+
+    /* =========================================================
+       DRAW SHOWDOWN PLAYER CANVAS & VOTING
+    ========================================================= */
+    const drawScreen = document.getElementById('draw-screen');
+    const drawVoteScreen = document.getElementById('draw-vote-screen');
+    const drawCanvas = document.getElementById('draw-canvas');
+    const drawCtx = drawCanvas.getContext('2d');
+    const drawColor = document.getElementById('draw-color');
+    const drawSize = document.getElementById('draw-size');
+    const drawStatus = document.getElementById('draw-status');
+    const btnDrawSubmit = document.getElementById('btn-draw-submit');
+    const drawVoteGrid = document.getElementById('draw-vote-grid');
+    const drawVoteStatus = document.getElementById('draw-vote-status');
+
+    let isDrawing = false;
+    let drawSubmitted = false;
+    let hasVotedThisWave = false;
+
+    function resetDrawCanvas() {
+      drawCtx.fillStyle = '#ffffff';
+      drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+    }
+    resetDrawCanvas();
+
+    function getCanvasPos(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (drawCanvas.width / rect.width),
+        y: (clientY - rect.top) * (drawCanvas.height / rect.height)
+      };
+    }
+
+    function startStroke(e) {
+      if (drawSubmitted) return;
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      drawCtx.beginPath();
+      drawCtx.moveTo(pos.x, pos.y);
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+      drawCtx.strokeStyle = drawColor.value;
+      drawCtx.lineWidth = Number(drawSize.value);
+      e.preventDefault();
+    }
+
+    function moveStroke(e) {
+      if (!isDrawing || drawSubmitted) return;
+      const pos = getCanvasPos(e);
+      drawCtx.lineTo(pos.x, pos.y);
+      drawCtx.stroke();
+      e.preventDefault();
+    }
+
+    function endStroke() {
+      isDrawing = false;
+    }
+
+    drawCanvas.addEventListener('mousedown', startStroke);
+    drawCanvas.addEventListener('mousemove', moveStroke);
+    window.addEventListener('mouseup', endStroke);
+    drawCanvas.addEventListener('touchstart', startStroke, { passive: false });
+    drawCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+    window.addEventListener('touchend', endStroke);
+
+    document.getElementById('btn-draw-clear').addEventListener('click', () => {
+      if (!drawSubmitted) resetDrawCanvas();
+    });
+
+    function submitPlayerDrawing() {
+      if (drawSubmitted) return;
+      drawSubmitted = true;
+      btnDrawSubmit.disabled = true;
+      btnDrawSubmit.style.opacity = '0.5';
+      drawStatus.classList.remove('hidden');
+      const dataUrl = drawCanvas.toDataURL('image/jpeg', 0.65);
+      socket.emit('draw:submit', dataUrl);
+      haptic(40);
+    }
+
+    btnDrawSubmit.addEventListener('click', submitPlayerDrawing);
+
+    socket.on('draw:start', (data) => {
+      clearBodyFlashes();
+      lobbyScreen.classList.add('hidden');
+      gameScreen.classList.add('hidden');
+      resultsScreen.classList.add('hidden');
+      milestoneScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
+      drawScreen.classList.remove('hidden');
+
+      drawSubmitted = false;
+      btnDrawSubmit.disabled = false;
+      btnDrawSubmit.style.opacity = '1';
+      drawStatus.classList.add('hidden');
+      resetDrawCanvas();
+
+      document.getElementById('draw-prompt-text').textContent = `Draw: ${data.prompt}`;
+      document.getElementById('draw-timer').textContent = data.timeLeft;
+    });
+
+    socket.on('draw:timer_tick', (data) => {
+      if (data.phase === 'drawing') {
+        document.getElementById('draw-timer').textContent = data.timeLeft;
+        if (data.timeLeft === 1 && !drawSubmitted) submitPlayerDrawing();
+      } else if (data.phase === 'voting') {
+        document.getElementById('draw-vote-timer').textContent = data.timeLeft;
+      }
+    });
+
+    socket.on('draw:wave_vote', (data) => {
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.remove('hidden');
+      hasVotedThisWave = false;
+      drawVoteStatus.textContent = '';
+      document.getElementById('draw-vote-badge').textContent = `Wave ${data.waveNumber}/${data.totalWaves}`;
+      document.getElementById('draw-vote-timer').textContent = data.timeLeft;
+      drawVoteGrid.innerHTML = '';
+
+      data.entries.forEach((e) => {
+        const isMine = e.id === socket.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.disabled = isMine;
+        card.style.cssText = `background:#1e293b; border:2px solid ${isMine ? '#f59e0b' : '#334155'}; border-radius:10px; padding:0.4rem; color:#f8fafc; font-weight:800; cursor:${isMine ? 'not-allowed' : 'pointer'}; opacity:${isMine ? '0.6' : '1'};`;
+        card.innerHTML = `
+          <img src="${e.dataUrl}" style="width:100%; border-radius:6px; background:#fff;">
+          <div style="margin-top:0.25rem; font-size:0.75rem;">${isMine ? 'Your Drawing' : 'Vote'}</div>
+        `;
+        if (!isMine) {
+          card.addEventListener('click', () => {
+            if (hasVotedThisWave) return;
+            hasVotedThisWave = true;
+            socket.emit('draw:vote', e.id);
+            Array.from(drawVoteGrid.children).forEach((b) => { b.disabled = true; b.style.opacity = '0.5'; });
+            card.style.borderColor = '#10b981';
+            card.style.opacity = '1';
+            drawVoteStatus.textContent = 'Vote locked in!';
+            haptic(40);
+          });
+        }
+        drawVoteGrid.appendChild(card);
+      });
+    });
+
+    socket.on('draw:vote_error', (msg) => {
+      drawVoteStatus.textContent = msg;
+    });
+
+    socket.on('draw:wave_results', () => {
+      drawVoteStatus.textContent = 'Wave finished. Points added!';
+    });
+
+    socket.on('draw:ended', () => {
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
+      lobbyScreen.classList.remove('hidden');
+      loadLobbyLeaderboards();
+    });
   </script>
 </body>
 </html>
