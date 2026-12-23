@@ -161,23 +161,62 @@ const ROOM_NAMES = {
   ROOM5: 'Sandusky',
   ROOM6: 'Northwood'
 };
-const DRAW_WAVE_SIZE = 6; // Change to 8 or 12 if you want larger grids
+
+const DRAW_WAVE_SIZE = 6;
 const DRAW_TIME_SECONDS = 35;
 const DRAW_VOTE_SECONDS = 15;
 
 const DRAW_PROMPTS = [
-  'Santa riding a dirt bike',
-  'A penguin eating a taco',
-  'A snowman melting at the beach',
-  'A reindeer driving a monster truck',
-  'An elf lifting weights',
-  'A gingerbread man running away',
-  'A dog dressed as a turkey',
-  'A dinosaur opening Christmas presents',
-  'A cat knocking over a Christmas tree',
-  'A superhero baking cookies',
-  'A shark wearing a winter scarf',
-  'A pizza slice playing basketball'
+  'A slice of pizza',
+  'A smiling sun wearing sunglasses',
+  'A taco',
+  'A rubber duck',
+  'A hamburger',
+  'An ice cream cone',
+  'A donut with sprinkles',
+  'A slice of watermelon',
+  'A pineapple',
+  'A banana',
+  'A cactus in a pot',
+  'A palm tree on an island',
+  'A campfire',
+  'A tent',
+  'A snowman',
+  'A snowflake',
+  'A lightning bolt',
+  'A rainbow',
+  'A hot air balloon',
+  'A sailboat',
+  'A rocket ship',
+  'A UFO',
+  'A robot head',
+  'A friendly ghost',
+  'A smiley face sticking its tongue out',
+  'A pair of glasses',
+  'A crown',
+  'A coffee mug',
+  'A teapot',
+  'A birthday cake with candles',
+  'A cupcake',
+  'A cookie with chocolate chips',
+  'French fries',
+  'A hot dog',
+  'A fish',
+  'A starfish',
+  'A jellyfish',
+  'A turtle',
+  'A snail',
+  'A butterfly',
+  'A bee',
+  'A ladybug',
+  'A frog',
+  'A cat face',
+  'A dog bone',
+  'A basketball',
+  'A football',
+  'A soccer ball',
+  'A skateboard',
+  'A guitar'
 ];
 
 const rooms = {};
@@ -204,7 +243,18 @@ function getOrCreateRoom(rawRoomCode) {
       playedQuestionHashes: [],
       isDemoMode: false,
       demoBotCount: 0,
-      demoBotTimeouts: []
+      demoBotTimeouts: [],
+      draw: {
+        active: false,
+        phase: 'idle',
+        prompt: '',
+        submissions: {},
+        waves: [],
+        currentWaveIndex: -1,
+        votesByVoter: {},
+        timer: null,
+        timeLeft: 0
+      }
     };
   }
   return rooms[code];
@@ -472,7 +522,7 @@ app.post('/api/players/bulk', async (req, res) => {
       Object.keys(memoryCategoryScores).forEach((k) => {
         memoryCategoryScores[k].high_score = 0;
       });
-      return res.json({ success: true, message: 'Leaderboards reset to 0! All player career XP and badges have been preserved.' });
+      return res.json({ success: true, message: 'Leaderboards reset to 0. All player career XP and badges have been preserved.' });
     } else if (action === 'wipe_all_players') {
       if (pool) {
         await pool.query('TRUNCATE TABLE category_scores;');
@@ -600,8 +650,8 @@ app.get('/api/leaderboards', async (req, res) => {
         params = [category, roomScope];
       }
     } else if (roomScope === 'ALL') {
-      highQuery = `SELECT username, badge, high_score AS score, games_played FROM players ORDER BY high_score DESC LIMIT 100;`;
-      careerQuery = `SELECT username, badge, career_score AS score, games_played FROM players ORDER BY career_score DESC LIMIT 100;`;
+      highQuery = 'SELECT username, badge, high_score AS score, games_played FROM players ORDER BY high_score DESC LIMIT 100;';
+      careerQuery = 'SELECT username, badge, career_score AS score, games_played FROM players ORDER BY career_score DESC LIMIT 100;';
       params = [];
     } else {
       highQuery = `
@@ -640,10 +690,10 @@ function getStreakMultiplier(streak) {
 }
 
 function getStreakLabel(streak) {
-  if (streak >= 20) return '👑 Trivia Legend (3.0x)';
-  if (streak >= 10) return '🚀 Unstoppable (2.0x)';
-  if (streak >= 5) return '⚡ On Fire! (1.5x)';
-  if (streak >= 2) return '🔥 Warm Up (1.2x)';
+  if (streak >= 20) return 'Trivia Legend (3.0x)';
+  if (streak >= 10) return 'Unstoppable (2.0x)';
+  if (streak >= 5) return 'On Fire (1.5x)';
+  if (streak >= 2) return 'Warm Up (1.2x)';
   return '';
 }
 
@@ -947,7 +997,7 @@ io.on('connection', (socket) => {
     const myRank = senderIndex + 1;
 
     if (myRank === 1) {
-      return socket.emit('sabotage:error', '1st place cannot sabotage! Defend your crown.');
+      return socket.emit('sabotage:error', '1st place cannot sabotage. Defend your crown.');
     }
 
     let requiredEnergy = 3;
@@ -956,7 +1006,7 @@ io.on('connection', (socket) => {
     else if (targetRank === 3) requiredEnergy = 1;
 
     if ((sender.sabotageEnergy || 0) < requiredEnergy) {
-      return socket.emit('sabotage:error', `Need ${requiredEnergy}⚡ energy to target #${targetRank}.`);
+      return socket.emit('sabotage:error', `Need ${requiredEnergy} energy to target #${targetRank}.`);
     }
 
     const targetIdx = targetRank - 1;
@@ -966,7 +1016,7 @@ io.on('connection', (socket) => {
 
     const targetItem = standings[targetIdx];
     if (targetItem.id === socket.id) {
-      return socket.emit('sabotage:error', "You can't sabotage yourself!");
+      return socket.emit('sabotage:error', "You can't sabotage yourself.");
     }
 
     sender.sabotageEnergy -= requiredEnergy;
@@ -1042,7 +1092,7 @@ io.on('connection', (socket) => {
       Object.keys(memoryCategoryScores).forEach((k) => {
         memoryCategoryScores[k].high_score = 0;
       });
-      socket.emit('host:action_feedback', 'Leaderboard high scores reset! Career XP and achievement badges have been preserved.');
+      socket.emit('host:action_feedback', 'Leaderboard high scores reset. Career XP and achievement badges have been preserved.');
     } catch (e) {
       socket.emit('host:action_feedback', 'Error resetting leaderboards.');
     }
@@ -1055,7 +1105,10 @@ io.on('connection', (socket) => {
 
     clearInterval(room.questionTimer);
     clearTimeout(room.intermissionTimer);
+    clearInterval(room.draw.timer);
     clearDemoBotTimeouts(room);
+    room.draw.active = false;
+    room.draw.phase = 'idle';
 
     room.isDemoMode = !!config.isDemo;
     room.sabotageEnabled = config.sabotageEnabled !== false;
@@ -1201,6 +1254,119 @@ io.on('connection', (socket) => {
     if (room && room.roundActive) {
       room.isPaused = !room.isPaused;
     }
+  });
+
+  socket.on('host:start_draw', ({ roomCode, prompt }) => {
+    const code = (roomCode || 'ROOM1').trim().toUpperCase();
+    const room = getOrCreateRoom(code);
+    if (!room) return;
+
+    clearInterval(room.draw.timer);
+    clearInterval(room.questionTimer);
+    clearTimeout(room.intermissionTimer);
+    clearDemoBotTimeouts(room);
+    room.roundActive = false;
+
+    const chosenPrompt = prompt && prompt.trim()
+      ? prompt.trim()
+      : DRAW_PROMPTS[Math.floor(Math.random() * DRAW_PROMPTS.length)];
+
+    room.draw.active = true;
+    room.draw.phase = 'drawing';
+    room.draw.prompt = chosenPrompt;
+    room.draw.submissions = {};
+    room.draw.waves = [];
+    room.draw.currentWaveIndex = -1;
+    room.draw.votesByVoter = {};
+    room.draw.timeLeft = DRAW_TIME_SECONDS;
+
+    io.to(room.code).emit('draw:start', {
+      prompt: chosenPrompt,
+      timeLeft: room.draw.timeLeft
+    });
+
+    room.draw.timer = setInterval(() => {
+      room.draw.timeLeft--;
+      io.to(room.code).emit('draw:timer_tick', {
+        phase: 'drawing',
+        timeLeft: room.draw.timeLeft
+      });
+
+      if (room.draw.timeLeft <= 0) {
+        clearInterval(room.draw.timer);
+        startNextDrawWave(room);
+      }
+    }, 1000);
+  });
+
+  socket.on('draw:submit', (dataUrl) => {
+    const room = getSocketRoom(socket);
+    if (!room || !room.draw.active || room.draw.phase !== 'drawing') return;
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/') || dataUrl.length > 180000) return;
+
+    const p = room.activeSockets[socket.id];
+    if (!p) return;
+
+    room.draw.submissions[socket.id] = {
+      id: socket.id,
+      name: p.username,
+      badge: p.badge || '',
+      dataUrl,
+      votes: 0
+    };
+
+    const totalPlayers = Object.keys(room.activeSockets).length;
+    const submittedCount = Object.keys(room.draw.submissions).length;
+
+    io.to(room.code).emit('draw:submission_count', {
+      submittedCount,
+      totalPlayers
+    });
+
+    if (totalPlayers > 0 && submittedCount >= totalPlayers && room.draw.timeLeft > 2) {
+      room.draw.timeLeft = 2;
+    }
+  });
+
+  socket.on('draw:vote', (targetId) => {
+    const room = getSocketRoom(socket);
+    if (!room || !room.draw.active || room.draw.phase !== 'voting') return;
+    if (!targetId || targetId === socket.id) {
+      return socket.emit('draw:vote_error', 'You cannot vote for your own drawing.');
+    }
+    if (room.draw.votesByVoter[socket.id]) return;
+
+    const currentWaveIds = room.draw.waves[room.draw.currentWaveIndex] || [];
+    if (!currentWaveIds.includes(targetId)) return;
+
+    const entry = room.draw.submissions[targetId];
+    if (!entry) return;
+
+    room.draw.votesByVoter[socket.id] = targetId;
+    entry.votes++;
+
+    io.to(room.code).emit('draw:vote_update', {
+      targetId,
+      votes: entry.votes
+    });
+  });
+
+  socket.on('host:next_draw_wave', (roomCode) => {
+    const code = (roomCode || 'ROOM1').trim().toUpperCase();
+    const room = rooms[code];
+    if (!room || !room.draw.active) return;
+    clearInterval(room.draw.timer);
+    startNextDrawWave(room);
+  });
+
+  socket.on('host:stop_draw', (roomCode) => {
+    const code = (roomCode || 'ROOM1').trim().toUpperCase();
+    const room = rooms[code];
+    if (!room) return;
+    clearInterval(room.draw.timer);
+    room.draw.active = false;
+    room.draw.phase = 'idle';
+    io.to(room.code).emit('draw:ended', { leaderboard: getCurrentGameStandings(room) });
   });
 
   socket.on('disconnect', () => {
@@ -1732,6 +1898,79 @@ function getLobbyPlayers(room) {
     name: p.username,
     badge: p.badge || ''
   }));
+}
+
+function startNextDrawWave(room) {
+  if (room.draw.waves.length === 0) {
+    const ids = shuffle(Object.keys(room.draw.submissions));
+    if (ids.length === 0) {
+      room.draw.active = false;
+      room.draw.phase = 'idle';
+      io.to(room.code).emit('draw:ended', { leaderboard: getCurrentGameStandings(room) });
+      return;
+    }
+    for (let i = 0; i < ids.length; i += DRAW_WAVE_SIZE) {
+      room.draw.waves.push(ids.slice(i, i + DRAW_WAVE_SIZE));
+    }
+  }
+
+  room.draw.currentWaveIndex++;
+
+  if (room.draw.currentWaveIndex >= room.draw.waves.length) {
+    room.draw.active = false;
+    room.draw.phase = 'idle';
+    io.to(room.code).emit('draw:ended', { leaderboard: getCurrentGameStandings(room) });
+    return;
+  }
+
+  room.draw.phase = 'voting';
+  room.draw.votesByVoter = {};
+  room.draw.timeLeft = DRAW_VOTE_SECONDS;
+
+  const waveIds = room.draw.waves[room.draw.currentWaveIndex];
+  const entries = waveIds.map((id) => room.draw.submissions[id]).filter(Boolean);
+
+  io.to(room.code).emit('draw:wave_vote', {
+    prompt: room.draw.prompt,
+    waveNumber: room.draw.currentWaveIndex + 1,
+    totalWaves: room.draw.waves.length,
+    timeLeft: room.draw.timeLeft,
+    entries
+  });
+
+  room.draw.timer = setInterval(() => {
+    room.draw.timeLeft--;
+    io.to(room.code).emit('draw:timer_tick', {
+      phase: 'voting',
+      timeLeft: room.draw.timeLeft
+    });
+
+    if (room.draw.timeLeft <= 0) {
+      clearInterval(room.draw.timer);
+
+      let topVotes = 0;
+      entries.forEach((e) => {
+        if (e.votes > topVotes) topVotes = e.votes;
+      });
+
+      entries.forEach((e) => {
+        const player = room.activeSockets[e.id];
+        if (player) {
+          player.score += e.votes * 100;
+          if (topVotes > 0 && e.votes === topVotes) {
+            player.score += 250;
+          }
+        }
+      });
+
+      room.draw.phase = 'results';
+      io.to(room.code).emit('draw:wave_results', {
+        entries,
+        topVotes,
+        leaderboard: getCurrentGameStandings(room)
+      });
+    }
+  }, 1000);
 }
 
 server.listen(PORT, () => {
