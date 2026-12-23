@@ -1171,6 +1171,7 @@
         <span id="host-draw-timer" style="font-size:2.6rem; font-weight:900; color:var(--gold);">35</span>
         <div style="display:flex; gap:0.5rem;">
           <button id="btn-draw-next-wave" class="toggle-pill" style="display:none;">Next Wave</button>
+          <button id="btn-draw-next-round" class="toggle-pill" style="display:none; background:rgba(16,185,129,0.2); border-color:#10b981; color:#6ee7b7;">Next Draw Round</button>
           <button id="btn-draw-stop" class="btn-stop-broadcast">End Draw</button>
         </div>
       </div>
@@ -1960,7 +1961,7 @@
     });
 
     /* =========================================================
-       DRAW SHOWDOWN HOST CONTROLS & EVENTS
+       DRAW SHOWDOWN HOST CONTROLS & EVENTS (MULTI-ROUND)
     ========================================================= */
     const hostDrawScreen = document.getElementById('host-draw-screen');
     const hostDrawPrompt = document.getElementById('host-draw-prompt');
@@ -1970,15 +1971,30 @@
     const hostDrawSubstatus = document.getElementById('host-draw-substatus');
     const hostDrawGrid = document.getElementById('host-draw-grid');
     const btnDrawNextWave = document.getElementById('btn-draw-next-wave');
+    const btnDrawNextRound = document.getElementById('btn-draw-next-round');
 
     document.getElementById('btn-start-draw').addEventListener('click', () => {
       initAudio();
       const prompt = document.getElementById('draw-prompt-input').value;
-      socket.emit('host:start_draw', { roomCode: currentRoomCode, prompt });
+      socket.emit('host:start_draw', {
+        roomCode: currentRoomCode,
+        prompt,
+        resetSession: true
+      });
     });
 
     btnDrawNextWave.addEventListener('click', () => {
       socket.emit('host:next_draw_wave', currentRoomCode);
+    });
+
+    btnDrawNextRound.addEventListener('click', () => {
+      initAudio();
+      const customPrompt = document.getElementById('draw-prompt-input').value;
+      socket.emit('host:start_draw', {
+        roomCode: currentRoomCode,
+        prompt: customPrompt,
+        resetSession: false
+      });
     });
 
     document.getElementById('btn-draw-stop').addEventListener('click', () => {
@@ -1996,12 +2012,13 @@
       hostDrawScreen.classList.remove('hidden');
 
       hostDrawPhase.textContent = 'DRAWING PHASE';
-      hostDrawWaveLabel.textContent = '';
+      hostDrawWaveLabel.textContent = `Round ${data.roundNumber || 1}`;
       hostDrawPrompt.textContent = `Draw: ${data.prompt}`;
       hostDrawTimer.textContent = data.timeLeft;
       hostDrawSubstatus.textContent = 'Waiting for drawings...';
       hostDrawGrid.innerHTML = '';
       btnDrawNextWave.style.display = 'none';
+      btnDrawNextRound.style.display = 'none';
     });
 
     socket.on('draw:submission_count', (data) => {
@@ -2017,10 +2034,11 @@
 
     socket.on('draw:wave_vote', (data) => {
       hostDrawPhase.textContent = 'CROWD VOTING';
-      hostDrawWaveLabel.textContent = `Wave ${data.waveNumber} of ${data.totalWaves}`;
+      hostDrawWaveLabel.textContent = `Round ${data.roundNumber || 1} | Wave ${data.waveNumber} of ${data.totalWaves}`;
       hostDrawTimer.textContent = data.timeLeft;
       hostDrawSubstatus.textContent = 'Vote on your phone (no voting for your own drawing)';
       btnDrawNextWave.style.display = 'inline-block';
+      btnDrawNextRound.style.display = 'none';
       hostDrawGrid.innerHTML = '';
 
       data.entries.forEach((e) => {
@@ -2045,7 +2063,6 @@
 
     socket.on('draw:wave_results', (data) => {
       hostDrawPhase.textContent = 'WAVE RESULTS';
-      hostDrawSubstatus.textContent = 'Points awarded. Click Next Wave to continue.';
       playRevealSound();
       data.entries.forEach((e) => {
         const card = document.getElementById(`host-draw-card-${e.id}`);
@@ -2054,6 +2071,16 @@
           card.style.boxShadow = '0 0 24px rgba(16,185,129,0.5)';
         }
       });
+
+      if (data.hasMoreWaves) {
+        btnDrawNextWave.style.display = 'inline-block';
+        btnDrawNextRound.style.display = 'none';
+        hostDrawSubstatus.textContent = `Round ${data.roundNumber || 1} wave complete. Click Next Wave to continue.`;
+      } else {
+        btnDrawNextWave.style.display = 'none';
+        btnDrawNextRound.style.display = 'inline-block';
+        hostDrawSubstatus.textContent = `Round ${data.roundNumber || 1} complete. Click Next Draw Round or End Draw.`;
+      }
     });
 
     socket.on('draw:ended', () => {
