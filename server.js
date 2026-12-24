@@ -219,6 +219,111 @@ const DRAW_PROMPTS = [
   'A guitar'
 ];
 
+const COLOR_HUNT_ROUNDS_MIN = 1;
+const COLOR_HUNT_ROUNDS_MAX = 10;
+const COLOR_HUNT_TIME_SECONDS = 30;
+
+function hexToRgb(hex) {
+  const clean = String(hex || '#000000').replace('#', '');
+  const num = parseInt(clean, 16);
+  return {
+    r: (num >> 16) & 255,
+    g: (num >> 8) & 255,
+    b: num & 255
+  };
+}
+
+function rgbToLab({ r, g, b }) {
+  let rn = r / 255;
+  let gn = g / 255;
+  let bn = b / 255;
+
+  rn = rn > 0.04045 ? Math.pow((rn + 0.055) / 1.055, 2.4) : rn / 12.92;
+  gn = gn > 0.04045 ? Math.pow((gn + 0.055) / 1.055, 2.4) : gn / 12.92;
+  bn = bn > 0.04045 ? Math.pow((bn + 0.055) / 1.055, 2.4) : bn / 12.92;
+
+  const x = (rn * 0.4124 + gn * 0.3576 + bn * 0.1805) / 0.95047;
+  const y = (rn * 0.2126 + gn * 0.7152 + bn * 0.0722) / 1.00000;
+  const z = (rn * 0.0193 + gn * 0.1192 + bn * 0.9505) / 1.08883;
+
+  const f = (t) => (t > 0.008856 ? Math.cbrt(t) : (7.787 * t) + (16 / 116));
+  const fx = f(x);
+  const fy = f(y);
+  const fz = f(z);
+
+  return {
+    L: (116 * fy) - 16,
+    a: 500 * (fx - fy),
+    b: 200 * (fy - fz)
+  };
+}
+
+function deltaE76(rgbA, rgbB) {
+  const labA = rgbToLab(rgbA);
+  const labB = rgbToLab(rgbB);
+  return Math.sqrt(
+    Math.pow(labA.L - labB.L, 2) +
+    Math.pow(labA.a - labB.a, 2) +
+    Math.pow(labA.b - labB.b, 2)
+  );
+}
+
+const COLOR_HUNT_FAMILIES = [
+  { family: 'Red', shades: [
+    ['Crimson', '#DC143C'], ['Ruby', '#E0115F'], ['Scarlet', '#FF2400'], ['Cherry', '#DE3163'],
+    ['Rosewood', '#65000B'], ['Brick', '#CB4154'], ['Garnet', '#733635'], ['Oxblood', '#4A0000'],
+    ['Coral Red', '#FF4040'], ['Vermilion', '#E34234'], ['Candy Apple', '#FF0800'], ['Burgundy', '#800020'],
+    ['Carmine', '#960018'], ['Hibiscus', '#B43757']
+  ]},
+  { family: 'Orange', shades: [
+    ['Tangerine', '#F28500'], ['Amber', '#FFBF00'], ['Apricot', '#FBCEB1'], ['Rust', '#B7410E'],
+    ['Persimmon', '#EC5800'], ['Burnt Orange', '#CC5500'], ['Marigold', '#EAA221'], ['Carrot', '#ED9121'],
+    ['Pumpkin', '#FF7518'], ['Peach', '#FFE5B4'], ['Cinnamon', '#D2691E'], ['Copper', '#B87333'],
+    ['Terracotta', '#E2725B'], ['Sienna', '#A0522D']
+  ]},
+  { family: 'Yellow', shades: [
+    ['Lemon', '#FFF44F'], ['Canary', '#FFEF00'], ['Gold', '#FFD700'], ['Mustard', '#FFDB58'],
+    ['Chartreuse', '#DFFF00'], ['Butter', '#FFF8DC'], ['Saffron', '#F4C430'], ['Honey', '#EB9605'],
+    ['Flax', '#EEDC82'], ['Daffodil', '#FFFF31'], ['Ochre', '#CC7722'], ['Cream', '#FFFDD0'],
+    ['Champagne', '#F7E7CE'], ['Straw', '#E4D96F']
+  ]},
+  { family: 'Green', shades: [
+    ['Emerald', '#50C878'], ['Mint', '#98FF98'], ['Olive', '#808000'], ['Forest', '#228B22'],
+    ['Lime', '#32CD32'], ['Sage', '#9DC183'], ['Hunter', '#355E3B'], ['Jade', '#00A86B'],
+    ['Moss', '#8A9A5B'], ['Pine', '#01796F'], ['Pistachio', '#93C572'], ['Chartreuse Green', '#7FFF00'],
+    ['Shamrock', '#009E60'], ['Avocado', '#568203']
+  ]},
+  { family: 'Teal & Cyan', shades: [
+    ['Teal', '#008080'], ['Turquoise', '#40E0D0'], ['Aqua', '#00FFFF'], ['Seafoam', '#93E9BE'],
+    ['Cyan', '#00B7EB'], ['Lagoon', '#2E8B57'], ['Peacock', '#005F69'], ['Ice Blue', '#AFEEEE'],
+    ['Spruce', '#2C5E4F'], ['Caribbean', '#1CCAD8'], ['Cerulean', '#007BA7'], ['Glacier', '#78B1BF']
+  ]},
+  { family: 'Blue', shades: [
+    ['Cobalt', '#0047AB'], ['Navy', '#000080'], ['Sky', '#87CEEB'], ['Royal', '#4169E1'],
+    ['Sapphire', '#0F52BA'], ['Indigo', '#4B0082'], ['Denim', '#1560BD'], ['Periwinkle', '#CCCCFF'],
+    ['Slate Blue', '#6A5ACD'], ['Ultramarine', '#3F00FF'], ['Powder Blue', '#B0E0E6'], ['Midnight', '#191970']
+  ]},
+  { family: 'Purple', shades: [
+    ['Amethyst', '#9966CC'], ['Lavender', '#B57EDC'], ['Plum', '#8E4585'], ['Eggplant', '#614051'],
+    ['Violet', '#8F00FF'], ['Orchid', '#DA70D6'], ['Grape', '#6F2DA8'], ['Lilac', '#C8A2C8'],
+    ['Mulberry', '#C54B8C'], ['Iris', '#5A4FCF'], ['Thistle', '#D8BFD8'], ['Byzantium', '#702963']
+  ]},
+  { family: 'Pink & Neutral', shades: [
+    ['Magenta', '#FF00FF'], ['Hot Pink', '#FF69B4'], ['Blush', '#DE5D83'], ['Salmon', '#FA8072'],
+    ['Charcoal', '#36454F'], ['Slate', '#708090'], ['Taupe', '#483C32'], ['Sand', '#C2B280'],
+    ['Espresso', '#3C280D'], ['Ivory', '#FFFFF0'], ['Pewter', '#8E9294'], ['Ash', '#B2BEB5']
+  ]}
+];
+
+const COLOR_HUNT_SWATCHES = COLOR_HUNT_FAMILIES.flatMap(({ family, shades }) =>
+  shades.map(([name, hex]) => ({
+    name: name.trim(),
+    family,
+    hex,
+    rgb: hexToRgb(hex)
+  }))
+);
+
 const rooms = {};
 
 function getOrCreateRoom(rawRoomCode) {
@@ -247,14 +352,24 @@ function getOrCreateRoom(rawRoomCode) {
       draw: {
         active: false,
         phase: 'idle',
-        roundNumber: 0,
-        usedPrompts: [],
         prompt: '',
         submissions: {},
         waves: [],
         currentWaveIndex: -1,
         votesByVoter: {},
         timer: null,
+        timeLeft: 0
+      },
+      colorHunt: {
+        active: false,
+        phase: 'idle',
+        roundNumber: 0,
+        totalRounds: 1,
+        usedNames: [],
+        target: null,
+        submissions: {},
+        timer: null,
+        nextRoundTimer: null,
         timeLeft: 0
       }
     };
@@ -1108,9 +1223,13 @@ io.on('connection', (socket) => {
     clearInterval(room.questionTimer);
     clearTimeout(room.intermissionTimer);
     clearInterval(room.draw.timer);
+    clearInterval(room.colorHunt.timer);
+    clearTimeout(room.colorHunt.nextRoundTimer);
     clearDemoBotTimeouts(room);
     room.draw.active = false;
     room.draw.phase = 'idle';
+    room.colorHunt.active = false;
+    room.colorHunt.phase = 'idle';
 
     room.isDemoMode = !!config.isDemo;
     room.sabotageEnabled = config.sabotageEnabled !== false;
@@ -1258,34 +1377,23 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('host:start_draw', ({ roomCode, prompt, resetSession } = {}) => {
+  socket.on('host:start_draw', ({ roomCode, prompt } = {}) => {
     const code = (roomCode || 'ROOM1').trim().toUpperCase();
     const room = getOrCreateRoom(code);
     if (!room) return;
 
     clearInterval(room.draw.timer);
+    clearInterval(room.colorHunt.timer);
+    clearTimeout(room.colorHunt.nextRoundTimer);
     clearInterval(room.questionTimer);
     clearTimeout(room.intermissionTimer);
     clearDemoBotTimeouts(room);
     room.roundActive = false;
+    room.colorHunt.active = false;
 
-    if (resetSession) {
-      room.draw.roundNumber = 0;
-      room.draw.usedPrompts = [];
-      Object.values(room.activeSockets).forEach((p) => {
-        p.score = 0;
-      });
-    }
-
-    let chosenPrompt = prompt && prompt.trim() ? prompt.trim() : '';
-    if (!chosenPrompt) {
-      const available = DRAW_PROMPTS.filter((item) => !room.draw.usedPrompts.includes(item));
-      const poolList = available.length > 0 ? available : DRAW_PROMPTS;
-      if (available.length === 0) room.draw.usedPrompts = [];
-      chosenPrompt = poolList[Math.floor(Math.random() * poolList.length)];
-    }
-    room.draw.usedPrompts.push(chosenPrompt);
-    room.draw.roundNumber += 1;
+    const chosenPrompt = prompt && prompt.trim()
+      ? prompt.trim()
+      : DRAW_PROMPTS[Math.floor(Math.random() * DRAW_PROMPTS.length)];
 
     room.draw.active = true;
     room.draw.phase = 'drawing';
@@ -1297,7 +1405,6 @@ io.on('connection', (socket) => {
     room.draw.timeLeft = DRAW_TIME_SECONDS;
 
     io.to(room.code).emit('draw:start', {
-      roundNumber: room.draw.roundNumber,
       prompt: chosenPrompt,
       timeLeft: room.draw.timeLeft
     });
@@ -1384,6 +1491,73 @@ io.on('connection', (socket) => {
     room.draw.active = false;
     room.draw.phase = 'idle';
     io.to(room.code).emit('draw:ended', { leaderboard: getCurrentGameStandings(room) });
+  });
+
+  socket.on('host:start_color_hunt', ({ roomCode, rounds } = {}) => {
+    const code = (roomCode || 'ROOM1').trim().toUpperCase();
+    const room = getOrCreateRoom(code);
+    if (!room) return;
+
+    const clampedRounds = Math.min(
+      COLOR_HUNT_ROUNDS_MAX,
+      Math.max(COLOR_HUNT_ROUNDS_MIN, parseInt(rounds, 10) || 1)
+    );
+
+    room.colorHunt.roundNumber = 0;
+    room.colorHunt.totalRounds = clampedRounds;
+    room.colorHunt.usedNames = [];
+
+    startColorHuntRound(room);
+  });
+
+  socket.on('color_hunt:submit', (payload = {}) => {
+    const room = getSocketRoom(socket);
+    if (!room || !room.colorHunt.active || room.colorHunt.phase !== 'hunting' || !room.colorHunt.target) return;
+
+    const p = room.activeSockets[socket.id];
+    if (!p) return;
+
+    const r = Math.min(255, Math.max(0, Number(payload.r) || 0));
+    const g = Math.min(255, Math.max(0, Number(payload.g) || 0));
+    const b = Math.min(255, Math.max(0, Number(payload.b) || 0));
+    const thumbUrl = typeof payload.thumbUrl === 'string' && payload.thumbUrl.startsWith('data:image/') && payload.thumbUrl.length < 60000
+      ? payload.thumbUrl
+      : '';
+
+    const sampledRgb = { r, g, b };
+    const dist = deltaE76(room.colorHunt.target.rgb, sampledRgb);
+    const accuracyScore = Math.max(0, Math.round(1000 * Math.exp(-Math.pow(dist / 36, 2))));
+
+    room.colorHunt.submissions[socket.id] = {
+      id: socket.id,
+      name: p.username,
+      badge: p.badge || '',
+      rgb: sampledRgb,
+      deltaE: Number(dist.toFixed(1)),
+      points: accuracyScore,
+      thumbUrl
+    };
+
+    const totalPlayers = Object.keys(room.activeSockets).length;
+    const submittedCount = Object.keys(room.colorHunt.submissions).length;
+
+    io.to(room.code).emit('color_hunt:submission_count', { submittedCount, totalPlayers });
+    socket.emit('color_hunt:graded', {
+      deltaE: Number(dist.toFixed(1)),
+      points: accuracyScore,
+      rgb: sampledRgb
+    });
+  });
+
+  socket.on('host:stop_color_hunt', (roomCode) => {
+    const code = (roomCode || 'ROOM1').trim().toUpperCase();
+    const room = rooms[code];
+    if (!room) return;
+    clearInterval(room.colorHunt.timer);
+    clearTimeout(room.colorHunt.nextRoundTimer);
+    room.colorHunt.active = false;
+    room.colorHunt.phase = 'idle';
+    io.to(room.code).emit('color_hunt:ended', { leaderboard: getCurrentGameStandings(room) });
   });
 
   socket.on('disconnect', () => {
@@ -1948,7 +2122,6 @@ function startNextDrawWave(room) {
   const entries = waveIds.map((id) => room.draw.submissions[id]).filter(Boolean);
 
   io.to(room.code).emit('draw:wave_vote', {
-    roundNumber: room.draw.roundNumber,
     prompt: room.draw.prompt,
     waveNumber: room.draw.currentWaveIndex + 1,
     totalWaves: room.draw.waves.length,
@@ -1981,15 +2154,87 @@ function startNextDrawWave(room) {
         }
       });
 
-      const hasMoreWaves = room.draw.currentWaveIndex + 1 < room.draw.waves.length;
       room.draw.phase = 'results';
       io.to(room.code).emit('draw:wave_results', {
-        roundNumber: room.draw.roundNumber,
-        hasMoreWaves,
         entries,
         topVotes,
         leaderboard: getCurrentGameStandings(room)
       });
+    }
+  }, 1000);
+}
+
+function startColorHuntRound(room) {
+  clearInterval(room.colorHunt.timer);
+  clearTimeout(room.colorHunt.nextRoundTimer);
+  clearInterval(room.questionTimer);
+  clearTimeout(room.intermissionTimer);
+  clearInterval(room.draw.timer);
+  clearDemoBotTimeouts(room);
+  room.roundActive = false;
+  room.draw.active = false;
+
+  room.colorHunt.roundNumber += 1;
+
+  const available = COLOR_HUNT_SWATCHES.filter((s) => !room.colorHunt.usedNames.includes(s.name));
+  const poolList = available.length > 0 ? available : COLOR_HUNT_SWATCHES;
+  if (available.length === 0) room.colorHunt.usedNames = [];
+
+  const target = poolList[Math.floor(Math.random() * poolList.length)];
+  room.colorHunt.usedNames.push(target.name);
+
+  room.colorHunt.active = true;
+  room.colorHunt.phase = 'hunting';
+  room.colorHunt.target = target;
+  room.colorHunt.submissions = {};
+  room.colorHunt.timeLeft = COLOR_HUNT_TIME_SECONDS;
+
+  io.to(room.code).emit('color_hunt:start', {
+    roundNumber: room.colorHunt.roundNumber,
+    totalRounds: room.colorHunt.totalRounds,
+    timeLeft: room.colorHunt.timeLeft,
+    target
+  });
+
+  room.colorHunt.timer = setInterval(() => {
+    room.colorHunt.timeLeft--;
+    io.to(room.code).emit('color_hunt:timer_tick', { timeLeft: room.colorHunt.timeLeft });
+
+    if (room.colorHunt.timeLeft <= 0) {
+      clearInterval(room.colorHunt.timer);
+      room.colorHunt.phase = 'results';
+
+      const ranked = Object.values(room.colorHunt.submissions).sort((a, b) => a.deltaE - b.deltaE);
+      if (ranked.length > 0) {
+        ranked[0].points += 250;
+      }
+
+      ranked.forEach((entry) => {
+        const player = room.activeSockets[entry.id];
+        if (player) player.score += entry.points;
+      });
+
+      const hasMoreRounds = room.colorHunt.roundNumber < room.colorHunt.totalRounds;
+      io.to(room.code).emit('color_hunt:results', {
+        roundNumber: room.colorHunt.roundNumber,
+        totalRounds: room.colorHunt.totalRounds,
+        hasMoreRounds,
+        target,
+        entries: ranked.slice(0, 12),
+        leaderboard: getCurrentGameStandings(room)
+      });
+
+      if (hasMoreRounds) {
+        room.colorHunt.nextRoundTimer = setTimeout(() => {
+          startColorHuntRound(room);
+        }, 7000);
+      } else {
+        room.colorHunt.nextRoundTimer = setTimeout(() => {
+          room.colorHunt.active = false;
+          room.colorHunt.phase = 'idle';
+          io.to(room.code).emit('color_hunt:ended', { leaderboard: getCurrentGameStandings(room) });
+        }, 9000);
+      }
     }
   }, 1000);
 }
