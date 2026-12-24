@@ -1210,10 +1210,10 @@
         </div>
       </div>
 
-      <div id="ch-swatch-banner" style="margin:1rem 0; border-radius:24px; padding:2.25rem 2rem; text-align:center; border:2px solid rgba(255,255,255,0.3); box-shadow:0 20px 50px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.35); position:relative; overflow:hidden;">
-        <div style="display:inline-block; background:rgba(7,11,20,0.58); backdrop-filter:blur(8px); color:#f8fafc; font-size:0.8rem; font-weight:900; text-transform:uppercase; letter-spacing:0.12em; padding:0.3rem 0.9rem; border-radius:9999px; margin-bottom:0.65rem;">Find This Shade</div>
-        <div id="ch-swatch-name" style="font-size:clamp(2.2rem, 4.4vw, 3.6rem); font-weight:900; color:#ffffff; text-shadow:0 3px 18px rgba(0,0,0,0.65); line-height:1.1;">Target Shade</div>
-        <div id="ch-swatch-meta" style="margin-top:0.45rem; font-size:1.05rem; font-weight:800; color:rgba(255,255,255,0.92); text-shadow:0 2px 10px rgba(0,0,0,0.65);">Family</div>
+      <div id="ch-swatch-banner" style="margin:1rem 0; border-radius:24px; padding:2.35rem 2rem; text-align:center; border:3px solid rgba(255,255,255,0.45); box-shadow:0 20px 50px rgba(0,0,0,0.65); position:relative; overflow:hidden;">
+        <div style="display:inline-block; background:rgba(7,11,20,0.68); color:#f8fafc; font-size:0.8rem; font-weight:900; text-transform:uppercase; letter-spacing:0.12em; padding:0.3rem 0.9rem; border-radius:9999px; margin-bottom:0.65rem;">Find This Color</div>
+        <div id="ch-swatch-name" style="font-size:clamp(2.2rem, 4.4vw, 3.6rem); font-weight:900; color:#ffffff; text-shadow:0 3px 16px rgba(0,0,0,0.75); line-height:1.1;">Target Shade</div>
+        <div id="ch-swatch-meta" style="margin-top:0.45rem; font-size:1.05rem; font-weight:800; color:#ffffff; text-shadow:0 2px 10px rgba(0,0,0,0.75);">Family</div>
       </div>
 
       <div id="ch-results-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.95rem; flex:1; align-content:start; overflow-y:auto; padding:0.25rem;"></div>
@@ -2093,7 +2093,7 @@
     });
 
     /* =========================================================
-       COLOR HUNT HOST CONTROLS & EVENTS (1-10 ROUNDS)
+       COLOR HUNT HOST CONTROLS & EVENTS (SOLID SWATCH + REVEAL)
     ========================================================= */
     const chRoundBadge = document.getElementById('ch-round-badge');
     const chStatusText = document.getElementById('ch-status-text');
@@ -2129,7 +2129,7 @@
       chRoundBadge.textContent = `Round ${data.roundNumber} of ${data.totalRounds}`;
       chStatusText.textContent = 'Point your camera and lock it in';
       chTimer.textContent = data.timeLeft;
-      chSwatchBanner.style.background = `linear-gradient(145deg, ${data.target.hex}, rgba(15,23,42,0.45))`;
+      chSwatchBanner.style.background = data.target.hex;
       chSwatchName.textContent = data.target.name;
       chSwatchMeta.textContent = `${data.target.family} family`;
       chResultsGrid.innerHTML = '';
@@ -2154,6 +2154,7 @@
       data.entries.forEach((e, idx) => {
         const rating = getMatchRating(Number(e.deltaE || 99));
         const rgbCss = `rgb(${e.rgb.r}, ${e.rgb.g}, ${e.rgb.b})`;
+        const targetHex = data.target && data.target.hex ? data.target.hex : '#38bdf8';
         const card = document.createElement('div');
         card.style.cssText = `background:rgba(15,23,42,0.92); border:2px solid ${idx === 0 ? '#facc15' : rating.border}; border-radius:16px; padding:0.75rem; text-align:center; box-shadow:${idx === 0 ? '0 0 24px rgba(250,204,21,0.35)' : '0 8px 20px rgba(0,0,0,0.4)'};`;
         const visualHtml = e.thumbUrl
@@ -2162,7 +2163,12 @@
 
         card.innerHTML = `
           ${visualHtml}
-          <div style="font-weight:900; margin-top:0.5rem; font-size:0.95rem; color:#f8fafc;">${idx === 0 ? '👑 ' : ''}#${idx + 1} ${e.badge ? `${e.badge} ` : ''}${e.name}</div>
+          <div style="display:flex; justify-content:center; gap:0.4rem; align-items:center; margin-top:0.5rem;">
+            <span style="width:16px; height:16px; border-radius:50%; background:${targetHex}; border:1px solid #fff; display:inline-block;" title="Target"></span>
+            <span style="font-size:0.72rem; color:#94a3b8; font-weight:800;">vs</span>
+            <span style="width:16px; height:16px; border-radius:50%; background:${rgbCss}; border:1px solid #fff; display:inline-block;" title="Your Shot"></span>
+          </div>
+          <div style="font-weight:900; margin-top:0.35rem; font-size:0.95rem; color:#f8fafc;">${idx === 0 ? '👑 ' : ''}#${idx + 1} ${e.badge ? `${e.badge} ` : ''}${e.name}</div>
           <div style="margin-top:0.25rem; display:inline-block; font-size:0.75rem; font-weight:900; color:${rating.color}; background:rgba(255,255,255,0.06); padding:0.15rem 0.55rem; border-radius:9999px;">${rating.label}</div>
           <div style="font-size:0.95rem; color:var(--cyan); font-weight:900; margin-top:0.3rem;">+${e.points} pts</div>
         `;
