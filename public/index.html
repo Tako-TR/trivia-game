@@ -725,7 +725,7 @@
 <body>
   <!-- SABOTAGE VISUAL EFFECT OVERLAY -->
   <div id="sabotage-overlay" class="sabotage-overlay hidden">
-    <div style="font-size: 2.2rem; margin-bottom: 0.5rem;" id="sab-overlay-icon">⚠️</div>
+    <div style="font-size: 2.2rem; margin-bottom: 0.5rem;" id="sab-overlay-icon">!</div>
     <h2 id="sab-overlay-title" style="color: #f8fafc; font-size: 1.3rem; margin: 0;">Incoming Sabotage!</h2>
     <p id="sab-overlay-desc" style="color: #cbd5e1; font-size: 0.9rem; margin-top: 0.4rem;">Screen interference active...</p>
   </div>
@@ -772,7 +772,7 @@
 
       <div class="achievements-section">
         <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h3 style="margin:0; font-size:1rem; color:#f8fafc;">🏆 Achievements Shelf</h3>
+          <h3 style="margin:0; font-size:1rem; color:#f8fafc;">Achievements Shelf</h3>
           <span id="achievement-count-label" style="font-size:0.75rem; color:var(--cyan); font-weight:800;">0 / 29 Unlocked</span>
         </div>
         <p style="margin:0.2rem 0 0.5rem; font-size:0.75rem; color:#94a3b8;">Tap any badge to view how it was earned and equip it</p>
@@ -836,18 +836,18 @@
       </div>
 
       <div id="options-container" class="options-grid"></div>
-      <p id="status-message" class="badge hidden" style="margin-top:0.4rem; padding:0.5rem; text-align:center; background:rgba(16, 185, 129, 0.2); border-color:var(--green); color:#6ee7b7;">✓ Answer Locked In!</p>
+      <p id="status-message" class="badge hidden" style="margin-top:0.4rem; padding:0.5rem; text-align:center; background:rgba(16, 185, 129, 0.2); border-color:var(--green); color:#6ee7b7;">Answer Locked In!</p>
 
       <!-- SABOTAGE LAUNCH PANEL -->
       <div id="sabotage-panel" class="sabotage-panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:900; color:#c084fc; text-transform:uppercase;">
-          <span>⚡ Underdog Sabotage</span>
+          <span>Underdog Sabotage</span>
           <span id="sabotage-energy-label">Energy: 0/3</span>
         </div>
         <div class="sabotage-btns">
-          <button class="sab-btn" onclick="launchSabotage(1, 'ink')">Ink #1 (3⚡)</button>
-          <button class="sab-btn" onclick="launchSabotage(2, 'static')">Jam #2 (2⚡)</button>
-          <button class="sab-btn" onclick="launchSabotage(3, 'shuffler')">Shuffle #3 (1⚡)</button>
+          <button class="sab-btn" onclick="launchSabotage(1, 'ink')">Ink #1 (3)</button>
+          <button class="sab-btn" onclick="launchSabotage(2, 'static')">Jam #2 (2)</button>
+          <button class="sab-btn" onclick="launchSabotage(3, 'shuffler')">Shuffle #3 (1)</button>
         </div>
         <div id="sabotage-feedback" style="font-size:0.7rem; color:#f43f5e; margin-top:4px; min-height:1rem;"></div>
       </div>
@@ -883,7 +883,7 @@
       <!-- PERSONAL MATCH RECEIPT CARD -->
       <div id="player-receipt-container" class="receipt-card hidden">
         <div class="receipt-header">
-          <span class="receipt-title">🧾 Match Receipt</span>
+          <span class="receipt-title">Match Receipt</span>
           <span class="receipt-timestamp" id="receipt-date">NOW</span>
         </div>
         <div class="receipt-grid">
@@ -912,12 +912,12 @@
             <strong id="receipt-cat" style="font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mixed</strong>
           </div>
         </div>
-        <button id="btn-copy-receipt" class="btn-copy-receipt">📋 Copy Match Stats</button>
+        <button id="btn-copy-receipt" class="btn-copy-receipt">Copy Match Stats</button>
       </div>
 
       <!-- RETURN TO MATCH LOBBY BUTTON -->
       <button id="btn-return-lobby" class="btn-return-lobby hidden">
-        <span>🎮 Ready for Next Round (Return to Lobby)</span>
+        <span>Ready for Next Round (Return to Lobby)</span>
       </button>
 
       <div class="player-answer-reveal" id="answer-reveal-wrapper">
@@ -1002,6 +1002,32 @@
       <p style="font-size:0.9rem; color:#94a3b8; margin:0.35rem 0;">Tap the best drawing (you cannot vote for your own):</p>
       <div id="draw-vote-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:0.5rem;"></div>
       <p id="draw-vote-status" style="margin-top:0.6rem; font-weight:800; color:#38bdf8;"></p>
+    </div>
+
+    <!-- COLOR HUNT: CAMERA SCANNER -->
+    <div id="color-hunt-screen" class="hidden" style="text-align:center;">
+      <div class="game-meta-row">
+        <div id="ch-player-round" class="badge">Color Hunt 1/3</div>
+        <div id="ch-player-timer" class="timer">30</div>
+      </div>
+
+      <div id="ch-target-card" style="border-radius:14px; padding:1rem; margin:0.5rem 0; border:2px solid #fff;">
+        <div id="ch-target-name" style="font-size:1.3rem; font-weight:900; text-shadow:0 1px 6px rgba(0,0,0,0.75);">Target</div>
+        <div id="ch-target-hex" style="font-size:0.85rem; font-weight:800; text-shadow:0 1px 6px rgba(0,0,0,0.75);">#000000</div>
+      </div>
+
+      <div style="position:relative; width:100%; max-width:320px; margin:0 auto; border-radius:12px; overflow:hidden; border:2px solid #38bdf8;">
+        <video id="ch-video" autoplay playsinline muted style="width:100%; height:240px; object-fit:cover; display:block; background:#000;"></video>
+        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;">
+          <div style="width:54px; height:54px; border:3px solid #facc15; border-radius:10px; box-shadow:0 0 0 999px rgba(0,0,0,0.28);"></div>
+        </div>
+      </div>
+
+      <canvas id="ch-sample-canvas" width="96" height="96" class="hidden"></canvas>
+
+      <button type="button" id="btn-ch-capture" style="width:100%; margin-top:0.75rem; background:#10b981; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:900; cursor:pointer;">Capture & Grade Color</button>
+      <input type="file" id="ch-file-fallback" accept="image/*" capture="environment" style="margin-top:0.5rem; font-size:0.8rem; color:#94a3b8;">
+      <p id="ch-player-feedback" style="margin-top:0.5rem; font-weight:800; color:#38bdf8;"></p>
     </div>
   </div>
 
@@ -1176,6 +1202,9 @@
     const gameScreen = document.getElementById('game-screen');
     const milestoneScreen = document.getElementById('milestone-screen');
     const resultsScreen = document.getElementById('results-screen');
+    const drawScreen = document.getElementById('draw-screen');
+    const drawVoteScreen = document.getElementById('draw-vote-screen');
+    const colorHuntScreen = document.getElementById('color-hunt-screen');
 
     const authForm = document.getElementById('auth-form');
     const usernameInput = document.getElementById('username-input');
@@ -1243,6 +1272,16 @@
     const btnPostgameCareer = document.getElementById('btn-postgame-career');
     const postgameHallList = document.getElementById('postgame-hall-list');
     let postgameHallMode = 'high';
+
+    function hideAllPlayerScreens() {
+      lobbyScreen.classList.add('hidden');
+      gameScreen.classList.add('hidden');
+      milestoneScreen.classList.add('hidden');
+      resultsScreen.classList.add('hidden');
+      drawScreen.classList.add('hidden');
+      drawVoteScreen.classList.add('hidden');
+      colorHuntScreen.classList.add('hidden');
+    }
 
     if (assignedRoomCode && lobbyRoomSelect) lobbyRoomSelect.value = assignedRoomCode;
     if (assignedRoomCode && postgameRoomSelect) postgameRoomSelect.value = assignedRoomCode;
@@ -1318,11 +1357,8 @@
 
     btnReturnLobby.addEventListener('click', () => {
       clearBodyFlashes();
-      resultsScreen.classList.add('hidden');
-      gameScreen.classList.add('hidden');
-      milestoneScreen.classList.add('hidden');
-      drawScreen.classList.add('hidden');
-      drawVoteScreen.classList.add('hidden');
+      stopColorHuntCamera();
+      hideAllPlayerScreens();
       lobbyScreen.classList.remove('hidden');
       loadLobbyLeaderboards();
       haptic(30);
@@ -1395,7 +1431,7 @@
       currentSabotageEnergy = data.remainingEnergy;
       updateSabotageEnergyUI();
       sabotageFeedback.style.color = '#34d399';
-      sabotageFeedback.textContent = `✓ Sabotage launched against ${data.targetName}!`;
+      sabotageFeedback.textContent = `Sabotage launched against ${data.targetName}!`;
       haptic([40, 40]);
     });
 
@@ -1416,14 +1452,14 @@
 
       if (data.sabotageType === 'ink') {
         sabotageOverlay.classList.add('ink-splash');
-        iconEl.textContent = '🦑';
+        iconEl.textContent = '!';
         titleEl.textContent = `Inked by ${data.attackerName}!`;
         descEl.textContent = 'Screen blurred for 3 seconds!';
         sabotageOverlay.classList.remove('hidden');
         setTimeout(() => { sabotageOverlay.classList.add('hidden'); }, 3000);
       } else if (data.sabotageType === 'static') {
         sabotageOverlay.classList.add('static-jam');
-        iconEl.textContent = '⚡';
+        iconEl.textContent = '!';
         titleEl.textContent = `Signal Jammed by ${data.attackerName}!`;
         descEl.textContent = 'Static interference active!';
         sabotageOverlay.classList.remove('hidden');
@@ -1435,18 +1471,15 @@
           optionsContainer.appendChild(btns[j]);
         }
         sabotageFeedback.style.color = '#f59e0b';
-        sabotageFeedback.textContent = `🔀 Pads shuffled by ${data.attackerName}!`;
+        sabotageFeedback.textContent = `Pads shuffled by ${data.attackerName}!`;
       }
     });
 
     socket.on('game:new_question', (data) => {
       clearBodyFlashes();
+      stopColorHuntCamera();
       selectedAnswer = null;
-      lobbyScreen.classList.add('hidden');
-      milestoneScreen.classList.add('hidden');
-      resultsScreen.classList.add('hidden');
-      drawScreen.classList.add('hidden');
-      drawVoteScreen.classList.add('hidden');
+      hideAllPlayerScreens();
       playerPodiumArea.classList.add('hidden');
       mobileAwardNotice.classList.add('hidden');
       playerReceiptContainer.classList.add('hidden');
@@ -1534,18 +1567,18 @@
       if (data.myRank) playerRankDisplay.textContent = `#${data.myRank}`;
 
       if (data.myReactionTime !== null && data.myReactionTime !== undefined) {
-        reactionTimePill.textContent = `⏱ Locked in: ${data.myReactionTime}s`;
+        reactionTimePill.textContent = `Locked in: ${data.myReactionTime}s`;
         reactionTimePill.classList.remove('hidden');
       } else {
         reactionTimePill.classList.add('hidden');
       }
 
       if (data.myRankDelta > 0) {
-        playerDeltaDisplay.innerHTML = `<span style="color:#6ee7b7; font-weight:800;">▲ +${data.myRankDelta}</span>`;
+        playerDeltaDisplay.innerHTML = `<span style="color:#6ee7b7; font-weight:800;">+${data.myRankDelta}</span>`;
       } else if (data.myRankDelta < 0) {
-        playerDeltaDisplay.innerHTML = `<span style="color:#fca5a5; font-weight:800;">▼ ${data.myRankDelta}</span>`;
+        playerDeltaDisplay.innerHTML = `<span style="color:#fca5a5; font-weight:800;">${data.myRankDelta}</span>`;
       } else {
-        playerDeltaDisplay.innerHTML = `<span style="color:#94a3b8; font-weight:800;">• 0</span>`;
+        playerDeltaDisplay.innerHTML = `<span style="color:#94a3b8; font-weight:800;">0</span>`;
       }
 
       if (selectedAnswer === data.correctAnswer) {
@@ -1556,7 +1589,7 @@
         haptic([60, 80, 120]);
 
         if (data.streakLabel) {
-          streakBanner.textContent = `${data.streakLabel} • ${data.myStreak} Streak!`;
+          streakBanner.textContent = `${data.streakLabel} - ${data.myStreak} Streak!`;
           streakBanner.classList.remove('hidden');
         } else {
           streakBanner.classList.add('hidden');
@@ -1590,10 +1623,8 @@
 
     socket.on('game:over', (data) => {
       clearBodyFlashes();
-      gameScreen.classList.add('hidden');
-      milestoneScreen.classList.add('hidden');
-      drawScreen.classList.add('hidden');
-      drawVoteScreen.classList.add('hidden');
+      stopColorHuntCamera();
+      hideAllPlayerScreens();
       resultsScreen.classList.remove('hidden');
       sabotageOverlay.classList.add('hidden');
       myCurrentRank = null;
@@ -1623,18 +1654,18 @@
         receiptRank.textContent = `#${rc.rank || myRank} of ${rc.totalPlayers}`;
         receiptScore.textContent = `${Number(rc.score).toLocaleString()} pts`;
         receiptAccuracy.textContent = `${rc.correctCount}/${rc.totalQuestions} (${rc.accuracy}%)`;
-        receiptStreak.textContent = `🔥 ${rc.bestStreak}`;
+        receiptStreak.textContent = `${rc.bestStreak}`;
         receiptSpeed.textContent = rc.fastestReaction ? `${rc.fastestReaction}s` : '--';
         receiptCat.textContent = rc.categoryName || 'Mixed';
 
-        lastReceiptText = `🎮 Trivia Match Receipt\n` +
-          `👤 Player: ${rc.username}\n` +
-          `🏆 Rank: #${rc.rank || myRank} of ${rc.totalPlayers}\n` +
-          `⭐ Score: ${Number(rc.score).toLocaleString()} pts\n` +
-          `🎯 Accuracy: ${rc.correctCount}/${rc.totalQuestions} (${rc.accuracy}%)\n` +
-          `🔥 Best Streak: ${rc.bestStreak}\n` +
-          `⚡ Fastest Tap: ${rc.fastestReaction || '--'}s\n` +
-          `📍 Room: ${rc.roomName}`;
+        lastReceiptText = `Trivia Match Receipt\n` +
+          `Player: ${rc.username}\n` +
+          `Rank: #${rc.rank || myRank} of ${rc.totalPlayers}\n` +
+          `Score: ${Number(rc.score).toLocaleString()} pts\n` +
+          `Accuracy: ${rc.correctCount}/${rc.totalQuestions} (${rc.accuracy}%)\n` +
+          `Best Streak: ${rc.bestStreak}\n` +
+          `Fastest Tap: ${rc.fastestReaction || '--'}s\n` +
+          `Room: ${rc.roomName}`;
 
         playerReceiptContainer.classList.remove('hidden');
       }
@@ -1642,11 +1673,11 @@
       const sups = data.superlatives || {};
       let wonAward = '';
       if (sups.gunslinger && sups.gunslinger.name.toLowerCase() === myUsername) {
-        wonAward = `🎯 Award Won: The Gunslinger (${sups.gunslinger.stat})`;
+        wonAward = `Award Won: The Gunslinger (${sups.gunslinger.stat})`;
       } else if (sups.clutch && sups.clutch.name.toLowerCase() === myUsername) {
-        wonAward = `🔥 Award Won: The Clutch Player (${sups.clutch.stat})`;
+        wonAward = `Award Won: The Clutch Player (${sups.clutch.stat})`;
       } else if (sups.comeback && sups.comeback.name.toLowerCase() === myUsername) {
-        wonAward = `🚀 Award Won: The Comeback Kid (${sups.comeback.stat})`;
+        wonAward = `Award Won: The Comeback Kid (${sups.comeback.stat})`;
       }
 
       if (wonAward) {
@@ -1672,7 +1703,7 @@
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           await navigator.clipboard.writeText(lastReceiptText);
-          btnCopyReceipt.textContent = '✓ Copied to Clipboard!';
+          btnCopyReceipt.textContent = 'Copied to Clipboard!';
         } else {
           const textarea = document.createElement('textarea');
           textarea.value = lastReceiptText;
@@ -1680,10 +1711,10 @@
           textarea.select();
           document.execCommand('copy');
           document.body.removeChild(textarea);
-          btnCopyReceipt.textContent = '✓ Copied to Clipboard!';
+          btnCopyReceipt.textContent = 'Copied to Clipboard!';
         }
         haptic(40);
-        setTimeout(() => { btnCopyReceipt.textContent = '📋 Copy Match Stats'; }, 2200);
+        setTimeout(() => { btnCopyReceipt.textContent = 'Copy Match Stats'; }, 2200);
       } catch (e) {
         alert(`Stats ready to copy:\n\n${lastReceiptText}`);
       }
@@ -1757,9 +1788,9 @@
       const p3 = players[2] || null;
 
       let html = '';
-      if (p2) html += `<div class="podium-slot second"><span class="p-icon">${p2.badge || '🥈'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
-      if (p1) html += `<div class="podium-slot first"><span class="p-icon">${p1.badge || '👑'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
-      if (p3) html += `<div class="podium-slot third"><span class="p-icon">${p3.badge || '🥉'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
+      if (p2) html += `<div class="p-slot second"><span class="p-icon">${p2.badge || '2'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
+      if (p1) html += `<div class="p-slot first"><span class="p-icon">${p1.badge || '1'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
+      if (p3) html += `<div class="p-slot third"><span class="p-icon">${p3.badge || '3'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
 
       playerPodiumArea.innerHTML = html;
     }
@@ -1771,17 +1802,15 @@
         const isMe = p.id === socket.id;
         li.style.border = isMe ? '2px solid #38bdf8' : 'none';
         const badgeStr = p.badge ? `${p.badge} ` : '';
-        const streakTag = p.streak >= 2 ? `<span style="color:#f59e0b; margin-left:0.4rem; font-size:0.8rem;">🔥 ${p.streak}</span>` : '';
+        const streakTag = p.streak >= 2 ? `<span style="color:#f59e0b; margin-left:0.4rem; font-size:0.8rem;">${p.streak}</span>` : '';
         li.innerHTML = `<span>#${idx + 1} ${badgeStr}${p.name} ${isMe ? '(You)' : ''}${streakTag}</span><strong>${p.score} pts</strong>`;
         targetElement.appendChild(li);
       });
     }
 
     /* =========================================================
-       DRAW SHOWDOWN PLAYER CANVAS & VOTING (MULTI-ROUND)
+       DRAW SHOWDOWN PLAYER CANVAS & VOTING
     ========================================================= */
-    const drawScreen = document.getElementById('draw-screen');
-    const drawVoteScreen = document.getElementById('draw-vote-screen');
     const drawCanvas = document.getElementById('draw-canvas');
     const drawCtx = drawCanvas.getContext('2d');
     const drawColor = document.getElementById('draw-color');
@@ -1862,22 +1891,17 @@
 
     socket.on('draw:start', (data) => {
       clearBodyFlashes();
-      lobbyScreen.classList.add('hidden');
-      gameScreen.classList.add('hidden');
-      resultsScreen.classList.add('hidden');
-      milestoneScreen.classList.add('hidden');
-      drawVoteScreen.classList.add('hidden');
+      stopColorHuntCamera();
+      hideAllPlayerScreens();
       drawScreen.classList.remove('hidden');
 
       drawSubmitted = false;
-      hasVotedThisWave = false;
       btnDrawSubmit.disabled = false;
       btnDrawSubmit.style.opacity = '1';
       drawStatus.classList.add('hidden');
       resetDrawCanvas();
 
-      const roundLabel = data.roundNumber ? `Round ${data.roundNumber}: ` : '';
-      document.getElementById('draw-prompt-text').textContent = `${roundLabel}Draw ${data.prompt}`;
+      document.getElementById('draw-prompt-text').textContent = `Draw: ${data.prompt}`;
       document.getElementById('draw-timer').textContent = data.timeLeft;
     });
 
@@ -1895,8 +1919,7 @@
       drawVoteScreen.classList.remove('hidden');
       hasVotedThisWave = false;
       drawVoteStatus.textContent = '';
-      const roundPrefix = data.roundNumber ? `R${data.roundNumber} ` : '';
-      document.getElementById('draw-vote-badge').textContent = `${roundPrefix}Wave ${data.waveNumber}/${data.totalWaves}`;
+      document.getElementById('draw-vote-badge').textContent = `Wave ${data.waveNumber}/${data.totalWaves}`;
       document.getElementById('draw-vote-timer').textContent = data.timeLeft;
       drawVoteGrid.innerHTML = '';
 
@@ -1930,17 +1953,148 @@
       drawVoteStatus.textContent = msg;
     });
 
-    socket.on('draw:wave_results', (data) => {
-      if (data.hasMoreWaves) {
-        drawVoteStatus.textContent = 'Wave finished. Points added!';
-      } else {
-        drawVoteStatus.textContent = `Round ${data.roundNumber || 1} finished. Waiting for host...`;
-      }
+    socket.on('draw:wave_results', () => {
+      drawVoteStatus.textContent = 'Wave finished. Points added!';
     });
 
     socket.on('draw:ended', () => {
-      drawScreen.classList.add('hidden');
-      drawVoteScreen.classList.add('hidden');
+      hideAllPlayerScreens();
+      lobbyScreen.classList.remove('hidden');
+      loadLobbyLeaderboards();
+    });
+
+    /* =========================================================
+       COLOR HUNT PLAYER CAMERA SCANNER
+    ========================================================= */
+    const chVideo = document.getElementById('ch-video');
+    const chSampleCanvas = document.getElementById('ch-sample-canvas');
+    const chSampleCtx = chSampleCanvas.getContext('2d');
+    const chTargetCard = document.getElementById('ch-target-card');
+    const chTargetName = document.getElementById('ch-target-name');
+    const chTargetHex = document.getElementById('ch-target-hex');
+    const chPlayerRound = document.getElementById('ch-player-round');
+    const chPlayerTimer = document.getElementById('ch-player-timer');
+    const chPlayerFeedback = document.getElementById('ch-player-feedback');
+    const btnChCapture = document.getElementById('btn-ch-capture');
+    const chFileFallback = document.getElementById('ch-file-fallback');
+
+    let chStream = null;
+    let chSubmittedThisRound = false;
+
+    async function startColorHuntCamera() {
+      stopColorHuntCamera();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        chStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        chVideo.srcObject = chStream;
+      } catch (err) {
+        chPlayerFeedback.textContent = 'Camera blocked. Use the photo picker below.';
+      }
+    }
+
+    function stopColorHuntCamera() {
+      if (chStream) {
+        chStream.getTracks().forEach((t) => t.stop());
+        chStream = null;
+      }
+      chVideo.srcObject = null;
+    }
+
+    function sampleCenterRgbFromImageSource(source, srcWidth, srcHeight) {
+      chSampleCtx.drawImage(source, 0, 0, chSampleCanvas.width, chSampleCanvas.height);
+      const cropSize = 24;
+      const startX = Math.floor((chSampleCanvas.width - cropSize) / 2);
+      const startY = Math.floor((chSampleCanvas.height - cropSize) / 2);
+      const pixels = chSampleCtx.getImageData(startX, startY, cropSize, cropSize).data;
+
+      let rSum = 0;
+      let gSum = 0;
+      let bSum = 0;
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        rSum += pixels[i];
+        gSum += pixels[i + 1];
+        bSum += pixels[i + 2];
+        count++;
+      }
+
+      const rgb = {
+        r: Math.round(rSum / Math.max(1, count)),
+        g: Math.round(gSum / Math.max(1, count)),
+        b: Math.round(bSum / Math.max(1, count))
+      };
+      const thumbUrl = chSampleCanvas.toDataURL('image/jpeg', 0.55);
+      return { rgb, thumbUrl };
+    }
+
+    btnChCapture.addEventListener('click', () => {
+      if (chSubmittedThisRound || !chVideo.videoWidth) return;
+      const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(chVideo, chVideo.videoWidth, chVideo.videoHeight);
+      chSubmittedThisRound = true;
+      btnChCapture.disabled = true;
+      btnChCapture.style.opacity = '0.6';
+      socket.emit('color_hunt:submit', { ...rgb, thumbUrl });
+      haptic(40);
+    });
+
+    chFileFallback.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || chSubmittedThisRound) return;
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(img, img.width, img.height);
+        URL.revokeObjectURL(url);
+        chSubmittedThisRound = true;
+        btnChCapture.disabled = true;
+        btnChCapture.style.opacity = '0.6';
+        socket.emit('color_hunt:submit', { ...rgb, thumbUrl });
+        haptic(40);
+      };
+      img.src = url;
+    });
+
+    socket.on('color_hunt:start', (data) => {
+      clearBodyFlashes();
+      hideAllPlayerScreens();
+      colorHuntScreen.classList.remove('hidden');
+
+      chSubmittedThisRound = false;
+      btnChCapture.disabled = false;
+      btnChCapture.style.opacity = '1';
+      chFileFallback.value = '';
+      chPlayerFeedback.textContent = 'Point the yellow box at a matching object and tap Capture.';
+
+      chPlayerRound.textContent = `Color Hunt ${data.roundNumber}/${data.totalRounds}`;
+      chPlayerTimer.textContent = data.timeLeft;
+      chTargetCard.style.background = data.target.hex;
+      chTargetName.textContent = data.target.name;
+      chTargetHex.textContent = `${data.target.family} - ${data.target.hex}`;
+
+      startColorHuntCamera();
+    });
+
+    socket.on('color_hunt:timer_tick', (data) => {
+      chPlayerTimer.textContent = data.timeLeft;
+    });
+
+    socket.on('color_hunt:graded', (data) => {
+      chPlayerFeedback.textContent = `Sampled rgb(${data.rgb.r}, ${data.rgb.g}, ${data.rgb.b}) | Delta E ${data.deltaE} | +${data.points} pts`;
+    });
+
+    socket.on('color_hunt:results', (data) => {
+      stopColorHuntCamera();
+      chPlayerFeedback.textContent = data.hasMoreRounds
+        ? `Round ${data.roundNumber} graded! Next shade starting soon...`
+        : 'Color Hunt complete! Points added to your room total.';
+    });
+
+    socket.on('color_hunt:ended', () => {
+      stopColorHuntCamera();
+      hideAllPlayerScreens();
       lobbyScreen.classList.remove('hidden');
       loadLobbyLeaderboards();
     });
