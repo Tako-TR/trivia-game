@@ -838,7 +838,6 @@
       <div id="options-container" class="options-grid"></div>
       <p id="status-message" class="badge hidden" style="margin-top:0.4rem; padding:0.5rem; text-align:center; background:rgba(16, 185, 129, 0.2); border-color:var(--green); color:#6ee7b7;">Answer Locked In!</p>
 
-      <!-- SABOTAGE LAUNCH PANEL -->
       <div id="sabotage-panel" class="sabotage-panel hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:900; color:#c084fc; text-transform:uppercase;">
           <span>Underdog Sabotage</span>
@@ -880,7 +879,6 @@
       <div id="player-podium-area" class="player-podium hidden"></div>
       <div id="mobile-award-notice" class="mobile-superlative-box hidden"></div>
 
-      <!-- PERSONAL MATCH RECEIPT CARD -->
       <div id="player-receipt-container" class="receipt-card hidden">
         <div class="receipt-header">
           <span class="receipt-title">Match Receipt</span>
@@ -915,7 +913,6 @@
         <button id="btn-copy-receipt" class="btn-copy-receipt">Copy Match Stats</button>
       </div>
 
-      <!-- RETURN TO MATCH LOBBY BUTTON -->
       <button id="btn-return-lobby" class="btn-return-lobby hidden">
         <span>Ready for Next Round (Return to Lobby)</span>
       </button>
@@ -1007,27 +1004,37 @@
     <!-- COLOR HUNT: CAMERA SCANNER -->
     <div id="color-hunt-screen" class="hidden" style="text-align:center;">
       <div class="game-meta-row">
-        <div id="ch-player-round" class="badge">Color Hunt 1/3</div>
+        <div id="ch-player-round" class="badge" style="border-color:#38bdf8; color:#38bdf8;">Round 1/3</div>
         <div id="ch-player-timer" class="timer">30</div>
       </div>
 
-      <div id="ch-target-card" style="border-radius:14px; padding:1rem; margin:0.5rem 0; border:2px solid #fff;">
-        <div id="ch-target-name" style="font-size:1.3rem; font-weight:900; text-shadow:0 1px 6px rgba(0,0,0,0.75);">Target</div>
-        <div id="ch-target-hex" style="font-size:0.85rem; font-weight:800; text-shadow:0 1px 6px rgba(0,0,0,0.75);">#000000</div>
+      <div id="ch-target-card" style="border-radius:18px; padding:1.15rem 1rem; margin:0.6rem 0; border:2px solid rgba(255,255,255,0.45); box-shadow:0 12px 28px rgba(0,0,0,0.45);">
+        <div style="font-size:0.7rem; font-weight:900; text-transform:uppercase; letter-spacing:0.12em; background:rgba(7,11,20,0.55); display:inline-block; padding:0.2rem 0.65rem; border-radius:9999px; margin-bottom:0.35rem;">Match This Color</div>
+        <div id="ch-target-name" style="font-size:1.55rem; font-weight:900; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,0.65);">Target</div>
+        <div id="ch-target-hex" style="font-size:0.85rem; font-weight:800; color:rgba(255,255,255,0.9); text-shadow:0 1px 6px rgba(0,0,0,0.65);">Family</div>
       </div>
 
-      <div style="position:relative; width:100%; max-width:320px; margin:0 auto; border-radius:12px; overflow:hidden; border:2px solid #38bdf8;">
-        <video id="ch-video" autoplay playsinline muted style="width:100%; height:240px; object-fit:cover; display:block; background:#000;"></video>
-        <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none;">
-          <div style="width:54px; height:54px; border:3px solid #facc15; border-radius:10px; box-shadow:0 0 0 999px rgba(0,0,0,0.28);"></div>
+      <div style="position:relative; width:100%; max-width:340px; margin:0 auto; border-radius:18px; overflow:hidden; border:2px solid rgba(56,189,248,0.6); box-shadow:0 12px 30px rgba(0,0,0,0.55);">
+        <video id="ch-video" autoplay playsinline muted style="width:100%; height:265px; object-fit:cover; display:block; background:#050811;"></video>
+        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none;">
+          <div style="width:76px; height:76px; border:3px solid #facc15; border-radius:16px; box-shadow:0 0 0 999px rgba(7,11,20,0.34), 0 0 20px rgba(250,204,21,0.55);"></div>
+          <span style="margin-top:0.55rem; font-size:0.72rem; font-weight:900; color:#fef08a; background:rgba(7,11,20,0.72); padding:0.2rem 0.6rem; border-radius:9999px;">Center on object</span>
         </div>
       </div>
 
       <canvas id="ch-sample-canvas" width="96" height="96" class="hidden"></canvas>
 
-      <button type="button" id="btn-ch-capture" style="width:100%; margin-top:0.75rem; background:#10b981; color:#fff; border:none; padding:0.85rem; border-radius:10px; font-weight:900; cursor:pointer;">Capture & Grade Color</button>
-      <input type="file" id="ch-file-fallback" accept="image/*" capture="environment" style="margin-top:0.5rem; font-size:0.8rem; color:#94a3b8;">
-      <p id="ch-player-feedback" style="margin-top:0.5rem; font-weight:800; color:#38bdf8;"></p>
+      <div style="display:flex; align-items:center; gap:0.65rem; margin-top:0.8rem;">
+        <div id="ch-live-swatch" style="width:52px; height:52px; border-radius:14px; background:#1e293b; border:2px solid rgba(255,255,255,0.35); flex-shrink:0; box-shadow:0 6px 14px rgba(0,0,0,0.35);"></div>
+        <button type="button" id="btn-ch-capture" style="flex:1; background:linear-gradient(135deg, #059669, #10b981); color:#fff; border:none; padding:0.95rem 1rem; border-radius:14px; font-weight:900; font-size:1rem; cursor:pointer; box-shadow:0 6px 18px rgba(16,185,129,0.35);">Snap & Match</button>
+      </div>
+
+      <label style="display:inline-block; margin-top:0.65rem; font-size:0.8rem; font-weight:800; color:#94a3b8; cursor:pointer; text-decoration:underline;">
+        Or use phone camera photo picker
+        <input type="file" id="ch-file-fallback" accept="image/*" capture="environment" style="display:none;">
+      </label>
+
+      <div id="ch-player-feedback" style="margin-top:0.65rem; background:rgba(15,23,42,0.85); border:1px solid rgba(56,189,248,0.3); border-radius:12px; padding:0.65rem 0.85rem; font-weight:800; color:#38bdf8; font-size:0.92rem;">Point the yellow box at something matching and tap Snap & Match.</div>
     </div>
   </div>
 
@@ -1788,9 +1795,9 @@
       const p3 = players[2] || null;
 
       let html = '';
-      if (p2) html += `<div class="p-slot second"><span class="p-icon">${p2.badge || '2'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
-      if (p1) html += `<div class="p-slot first"><span class="p-icon">${p1.badge || '1'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
-      if (p3) html += `<div class="p-slot third"><span class="p-icon">${p3.badge || '3'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
+      if (p2) html += `<div class="podium-slot second"><span class="p-icon">${p2.badge || '2'}</span><span class="p-name">${p2.name}</span><div class="p-step">2</div></div>`;
+      if (p1) html += `<div class="podium-slot first"><span class="p-icon">${p1.badge || '1'}</span><span class="p-name">${p1.name}</span><div class="p-step">1</div></div>`;
+      if (p3) html += `<div class="podium-slot third"><span class="p-icon">${p3.badge || '3'}</span><span class="p-name">${p3.name}</span><div class="p-step">3</div></div>`;
 
       playerPodiumArea.innerHTML = html;
     }
@@ -1974,12 +1981,21 @@
     const chTargetHex = document.getElementById('ch-target-hex');
     const chPlayerRound = document.getElementById('ch-player-round');
     const chPlayerTimer = document.getElementById('ch-player-timer');
+    const chLiveSwatch = document.getElementById('ch-live-swatch');
     const chPlayerFeedback = document.getElementById('ch-player-feedback');
     const btnChCapture = document.getElementById('btn-ch-capture');
     const chFileFallback = document.getElementById('ch-file-fallback');
 
     let chStream = null;
+    let chPreviewInterval = null;
     let chSubmittedThisRound = false;
+
+    function getFunRatingText(deltaE) {
+      if (deltaE <= 8) return 'Spot On!';
+      if (deltaE <= 18) return 'Super Close!';
+      if (deltaE <= 32) return 'Nice Match!';
+      return 'Wild Guess!';
+    }
 
     async function startColorHuntCamera() {
       stopColorHuntCamera();
@@ -1990,12 +2006,22 @@
           audio: false
         });
         chVideo.srcObject = chStream;
+
+        chPreviewInterval = setInterval(() => {
+          if (chSubmittedThisRound || !chVideo.videoWidth) return;
+          const { rgb } = sampleCenterRgbFromImageSource(chVideo);
+          chLiveSwatch.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+        }, 250);
       } catch (err) {
-        chPlayerFeedback.textContent = 'Camera blocked. Use the photo picker below.';
+        chPlayerFeedback.textContent = 'Camera blocked. Tap the photo picker below to snap a shot.';
       }
     }
 
     function stopColorHuntCamera() {
+      if (chPreviewInterval) {
+        clearInterval(chPreviewInterval);
+        chPreviewInterval = null;
+      }
       if (chStream) {
         chStream.getTracks().forEach((t) => t.stop());
         chStream = null;
@@ -2003,7 +2029,7 @@
       chVideo.srcObject = null;
     }
 
-    function sampleCenterRgbFromImageSource(source, srcWidth, srcHeight) {
+    function sampleCenterRgbFromImageSource(source) {
       chSampleCtx.drawImage(source, 0, 0, chSampleCanvas.width, chSampleCanvas.height);
       const cropSize = 24;
       const startX = Math.floor((chSampleCanvas.width - cropSize) / 2);
@@ -2032,10 +2058,12 @@
 
     btnChCapture.addEventListener('click', () => {
       if (chSubmittedThisRound || !chVideo.videoWidth) return;
-      const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(chVideo, chVideo.videoWidth, chVideo.videoHeight);
+      const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(chVideo);
+      chLiveSwatch.style.background = `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
       chSubmittedThisRound = true;
       btnChCapture.disabled = true;
       btnChCapture.style.opacity = '0.6';
+      btnChCapture.textContent = 'Locked In!';
       socket.emit('color_hunt:submit', { ...rgb, thumbUrl });
       haptic(40);
     });
@@ -2046,11 +2074,12 @@
       const img = new Image();
       const url = URL.createObjectURL(file);
       img.onload = () => {
-        const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(img, img.width, img.height);
+        const { rgb, thumbUrl } = sampleCenterRgbFromImageSource(img);
         URL.revokeObjectURL(url);
         chSubmittedThisRound = true;
         btnChCapture.disabled = true;
         btnChCapture.style.opacity = '0.6';
+        btnChCapture.textContent = 'Locked In!';
         socket.emit('color_hunt:submit', { ...rgb, thumbUrl });
         haptic(40);
       };
@@ -2065,14 +2094,16 @@
       chSubmittedThisRound = false;
       btnChCapture.disabled = false;
       btnChCapture.style.opacity = '1';
+      btnChCapture.textContent = 'Snap & Match';
       chFileFallback.value = '';
-      chPlayerFeedback.textContent = 'Point the yellow box at a matching object and tap Capture.';
+      chLiveSwatch.style.background = '#1e293b';
+      chPlayerFeedback.textContent = 'Point the yellow box at something matching and tap Snap & Match.';
 
-      chPlayerRound.textContent = `Color Hunt ${data.roundNumber}/${data.totalRounds}`;
+      chPlayerRound.textContent = `Round ${data.roundNumber}/${data.totalRounds}`;
       chPlayerTimer.textContent = data.timeLeft;
-      chTargetCard.style.background = data.target.hex;
+      chTargetCard.style.background = `linear-gradient(145deg, ${data.target.hex}, rgba(15,23,42,0.4))`;
       chTargetName.textContent = data.target.name;
-      chTargetHex.textContent = `${data.target.family} - ${data.target.hex}`;
+      chTargetHex.textContent = `${data.target.family} shade`;
 
       startColorHuntCamera();
     });
@@ -2082,13 +2113,14 @@
     });
 
     socket.on('color_hunt:graded', (data) => {
-      chPlayerFeedback.textContent = `Sampled rgb(${data.rgb.r}, ${data.rgb.g}, ${data.rgb.b}) | Delta E ${data.deltaE} | +${data.points} pts`;
+      const rating = getFunRatingText(Number(data.deltaE || 99));
+      chPlayerFeedback.textContent = `${rating} +${data.points} pts earned`;
     });
 
     socket.on('color_hunt:results', (data) => {
       stopColorHuntCamera();
       chPlayerFeedback.textContent = data.hasMoreRounds
-        ? `Round ${data.roundNumber} graded! Next shade starting soon...`
+        ? `Round ${data.roundNumber} scored! Get ready for the next shade...`
         : 'Color Hunt complete! Points added to your room total.';
     });
 
