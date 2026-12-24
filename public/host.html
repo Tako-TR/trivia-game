@@ -815,10 +815,10 @@
       <div class="top-bar-controls">
         <div class="room-badge" id="host-room-badge">ROOM: Fremont Main</div>
         <div class="top-toggles">
-          <button id="btn-reset-leaderboards" class="btn-reset-leaderboards">⚠️ Reset Leaderboards</button>
-          <button id="btn-toggle-sound" class="toggle-pill">🔊 Sound: ON</button>
-          <button id="btn-toggle-autopilot" class="toggle-pill">⚡ Auto-Pilot: ON</button>
-          <button id="btn-toggle-sabotage" class="toggle-pill">⚡ Sabotages: ON</button>
+          <button id="btn-reset-leaderboards" class="btn-reset-leaderboards">Reset Leaderboards</button>
+          <button id="btn-toggle-sound" class="toggle-pill">Sound: ON</button>
+          <button id="btn-toggle-autopilot" class="toggle-pill">Auto-Pilot: ON</button>
+          <button id="btn-toggle-sabotage" class="toggle-pill">Sabotages: ON</button>
         </div>
       </div>
 
@@ -915,7 +915,7 @@
                 </div>
 
                 <div class="deck-group">
-                  <label>🔄 Auto-Start Mode</label>
+                  <label>Auto-Start Mode</label>
                   <select id="auto-next-mode">
                     <option value="off" selected>Off (Manual Restart)</option>
                     <option value="same">Auto-Loop: Same Category (Fresh Questions)</option>
@@ -926,11 +926,11 @@
             </div>
 
             <div style="margin-top: 1.25rem; display:flex; flex-direction:column; gap:0.5rem;">
-              <button id="btn-start" style="width:100%; background: linear-gradient(135deg, #059669, var(--green)); color: #fff; font-size: 1.15rem; font-weight: 900; border: none; padding: 0.9rem; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); text-transform: uppercase; letter-spacing: 0.05em;">▶ Launch Game on TV</button>
+              <button id="btn-start" style="width:100%; background: linear-gradient(135deg, #059669, var(--green)); color: #fff; font-size: 1.15rem; font-weight: 900; border: none; padding: 0.9rem; border-radius: 12px; cursor: pointer; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); text-transform: uppercase; letter-spacing: 0.05em;">Launch Game on TV</button>
 
               <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.5rem;">
-                <button id="btn-start-demo-5" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);">🤖 Demo 5 Bots</button>
-                <button id="btn-start-demo-50" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color: #070b14; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);">⚡ Mega Demo (50 Bots)</button>
+                <button id="btn-start-demo-5" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35);">Demo 5 Bots</button>
+                <button id="btn-start-demo-50" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color: #070b14; font-size: 0.85rem; font-weight: 900; border: none; padding: 0.65rem; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.4);">Mega Demo (50 Bots)</button>
               </div>
 
               <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
@@ -938,9 +938,25 @@
                 <button id="btn-start-draw" style="background:linear-gradient(135deg, #ec4899, #8b5cf6); color:#fff; font-weight:900; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);">Start Draw Showdown</button>
               </div>
 
+              <div style="display:flex; gap:0.5rem; margin-top:0.1rem;">
+                <select id="color-hunt-rounds" style="background:#070b14; color:#38bdf8; border:1.5px solid #334155; border-radius:10px; padding:0.6rem 0.65rem; font-weight:800; outline:none;">
+                  <option value="1">1 Round</option>
+                  <option value="2">2 Rounds</option>
+                  <option value="3" selected>3 Rounds</option>
+                  <option value="4">4 Rounds</option>
+                  <option value="5">5 Rounds</option>
+                  <option value="6">6 Rounds</option>
+                  <option value="7">7 Rounds</option>
+                  <option value="8">8 Rounds</option>
+                  <option value="9">9 Rounds</option>
+                  <option value="10">10 Rounds</option>
+                </select>
+                <button id="btn-start-color-hunt" style="flex:1; background:linear-gradient(135deg, #06b6d4, #2563eb); color:#fff; font-weight:900; border:none; padding:0.6rem 1rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(6, 182, 212, 0.35);">Start Color Hunt</button>
+              </div>
+
               <div class="host-links">
                 <a href="/add.html" class="host-link-btn">+ Add Questions</a>
-                <a href="/manage.html" class="host-link-btn">⚙ Question Editor & Generator</a>
+                <a href="/manage.html" class="host-link-btn">Question Editor & Generator</a>
               </div>
             </div>
           </div>
@@ -991,7 +1007,7 @@
         <div style="display: flex; justify-content: space-between; align-items: center;">
           <div style="display: flex; align-items: center; gap: 0.85rem;">
             <span id="host-category" style="background: rgba(56, 189, 248, 0.16); border: 1.5px solid var(--cyan); color: var(--cyan); font-weight: 900; padding: 7px 18px; border-radius: 9999px; font-size: 1.05rem; letter-spacing: 0.04em; box-shadow: 0 0 14px var(--cyan-glow);">Category</span>
-            <button class="btn-stop-broadcast stop-game-btn">⏹ End Match</button>
+            <button class="btn-stop-broadcast stop-game-btn">End Match</button>
           </div>
           <span id="host-timer" style="font-size: 2.8rem; font-weight: 900; color: var(--gold); line-height: 1; text-shadow: 0 0 20px rgba(250, 204, 21, 0.5);">15</span>
         </div>
@@ -1020,7 +1036,7 @@
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
         <h2 style="margin: 0; font-size: 1.6rem; color: var(--cyan); font-weight: 900;">Round Results</h2>
         <span style="color: var(--amber); font-weight: 800; font-size: 1.1rem;">Next Question Loading...</span>
-        <button class="btn-stop-broadcast stop-game-btn">⏹ End Match</button>
+        <button class="btn-stop-broadcast stop-game-btn">End Match</button>
       </div>
 
       <div class="tv-results-split">
@@ -1059,7 +1075,7 @@
             </div>
 
             <div class="results-qr-card">
-              <div class="results-qr-title">📲 Join Next Question</div>
+              <div class="results-qr-title">Join Next Question</div>
               <div class="results-qr-sub">Scan with your camera</div>
               <div id="results-qrcode"></div>
             </div>
@@ -1084,7 +1100,7 @@
           <p id="host-milestone-text" style="color: var(--amber); font-weight: 900; font-size: 1.2rem; margin: 0.35rem 0;">Match Standings</p>
         </div>
         <div style="flex: 1; text-align: right;">
-          <button class="btn-stop-broadcast stop-game-btn">⏹ End Match</button>
+          <button class="btn-stop-broadcast stop-game-btn">End Match</button>
         </div>
       </div>
 
@@ -1101,11 +1117,11 @@
     <div id="host-game-over" class="tv-broadcast-screen hidden">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
         <div>
-          <h1 style="color: var(--gold); font-size: 2.2rem; font-weight: 900; margin: 0; text-shadow: 0 0 25px rgba(250, 204, 21, 0.6);">👑 Champion Crowned!</h1>
+          <h1 style="color: var(--gold); font-size: 2.2rem; font-weight: 900; margin: 0; text-shadow: 0 0 25px rgba(250, 204, 21, 0.6);">Champion Crowned!</h1>
           <p style="color: #94a3b8; font-weight: 800; margin: 0.2rem 0; font-size: 0.95rem;">Final Match Podium & Full Roster Standings</p>
         </div>
         <div style="display: flex; gap: 0.65rem;">
-          <button id="btn-export-recap" style="background: linear-gradient(135deg, #059669, var(--green)); color:#fff; font-weight:800; border:none; padding:0.6rem 1.2rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">📥 Export Match Recap (CSV)</button>
+          <button id="btn-export-recap" style="background: linear-gradient(135deg, #059669, var(--green)); color:#fff; font-weight:800; border:none; padding:0.6rem 1.2rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);">Export Match Recap (CSV)</button>
           <button id="btn-restart" style="background: linear-gradient(135deg, #0284c7, #38bdf8); color:#070b14; font-weight:900; border:none; padding:0.6rem 1.4rem; border-radius:10px; cursor:pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);">Return to Lobby</button>
         </div>
       </div>
@@ -1143,7 +1159,7 @@
           </div>
 
           <div id="auto-start-banner" class="hidden" style="background: rgba(16, 185, 129, 0.22); backdrop-filter: blur(14px); border: 2px solid var(--green); color: #6ee7b7; padding: 0.65rem 1.4rem; border-radius: 12px; margin-top: 0.5rem; font-weight: 900; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);">
-            <span>⏳ Next Match (<span id="auto-next-cat-label" style="color:#fff;">CHRISTMAS</span>) starts in <strong id="auto-start-timer" style="color:var(--gold); font-size:1.2rem;">10</strong>s...</span>
+            <span>Next Match (<span id="auto-next-cat-label" style="color:#fff;">CHRISTMAS</span>) starts in <strong id="auto-start-timer" style="color:var(--gold); font-size:1.2rem;">10</strong>s...</span>
             <button onclick="cancelAutoStart()" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:800;">Cancel</button>
           </div>
         </div>
@@ -1171,7 +1187,6 @@
         <span id="host-draw-timer" style="font-size:2.6rem; font-weight:900; color:var(--gold);">35</span>
         <div style="display:flex; gap:0.5rem;">
           <button id="btn-draw-next-wave" class="toggle-pill" style="display:none;">Next Wave</button>
-          <button id="btn-draw-next-round" class="toggle-pill" style="display:none; background:rgba(16,185,129,0.2); border-color:#10b981; color:#6ee7b7;">Next Draw Round</button>
           <button id="btn-draw-stop" class="btn-stop-broadcast">End Draw</button>
         </div>
       </div>
@@ -1182,6 +1197,25 @@
       </div>
 
       <div id="host-draw-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; flex:1; align-content:start; overflow-y:auto; padding:0.25rem;"></div>
+    </div>
+
+    <!-- 6. COLOR HUNT HOST SCREEN -->
+    <div id="host-color-hunt-screen" class="tv-broadcast-screen hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span id="ch-round-badge" class="room-badge">COLOR HUNT - ROUND 1/3</span>
+          <span id="ch-status-text" style="margin-left:0.75rem; color:#94a3b8; font-weight:800;">0 / 0 Scanned</span>
+        </div>
+        <span id="ch-timer" style="font-size:2.6rem; font-weight:900; color:var(--gold);">30</span>
+        <button id="btn-ch-stop" class="btn-stop-broadcast">End Color Hunt</button>
+      </div>
+
+      <div id="ch-swatch-banner" style="margin:0.85rem 0; border-radius:20px; padding:1.75rem 2rem; text-align:center; border:3px solid rgba(255,255,255,0.25); box-shadow:0 16px 40px rgba(0,0,0,0.65);">
+        <div id="ch-swatch-name" style="font-size:clamp(2rem, 4vw, 3.2rem); font-weight:900; text-shadow:0 2px 12px rgba(0,0,0,0.75);">Target Shade</div>
+        <div id="ch-swatch-meta" style="font-size:1.15rem; font-weight:800; opacity:0.95; text-shadow:0 1px 6px rgba(0,0,0,0.75);">Family - #HEX</div>
+      </div>
+
+      <div id="ch-results-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:0.85rem; flex:1; align-content:start; overflow-y:auto; padding:0.25rem;"></div>
     </div>
   </div>
 
@@ -1279,21 +1313,21 @@
     btnToggleSound.addEventListener('click', () => {
       initAudio();
       isSoundMuted = !isSoundMuted;
-      btnToggleSound.textContent = isSoundMuted ? '🔇 Sound: OFF' : '🔊 Sound: ON';
+      btnToggleSound.textContent = isSoundMuted ? 'Sound: OFF' : 'Sound: ON';
       btnToggleSound.classList.toggle('off', isSoundMuted);
     });
 
     const btnToggleAutoPilot = document.getElementById('btn-toggle-autopilot');
     btnToggleAutoPilot.addEventListener('click', () => {
       isAutoPilot = !isAutoPilot;
-      btnToggleAutoPilot.textContent = isAutoPilot ? '⚡ Auto-Pilot: ON' : '⏸ Auto-Pilot: OFF';
+      btnToggleAutoPilot.textContent = isAutoPilot ? 'Auto-Pilot: ON' : 'Auto-Pilot: OFF';
       btnToggleAutoPilot.classList.toggle('off', !isAutoPilot);
     });
 
     const btnToggleSabotage = document.getElementById('btn-toggle-sabotage');
     btnToggleSabotage.addEventListener('click', () => {
       sabotageEnabled = !sabotageEnabled;
-      btnToggleSabotage.textContent = sabotageEnabled ? '⚡ Sabotages: ON' : '🛡️ Sabotages: OFF';
+      btnToggleSabotage.textContent = sabotageEnabled ? 'Sabotages: ON' : 'Sabotages: OFF';
       btnToggleSabotage.classList.toggle('off', !sabotageEnabled);
     });
 
@@ -1506,6 +1540,8 @@
     const hostRoundEnd = document.getElementById('host-round-end');
     const hostMilestone = document.getElementById('host-milestone');
     const hostGameOver = document.getElementById('host-game-over');
+    const hostDrawScreen = document.getElementById('host-draw-screen');
+    const hostColorHuntScreen = document.getElementById('host-color-hunt-screen');
 
     const hostTimer = document.getElementById('host-timer');
     const hostQuestion = document.getElementById('host-question');
@@ -1549,6 +1585,16 @@
     btnStartDemo5.addEventListener('click', () => launchMatch(true, 5));
     btnStartDemo50.addEventListener('click', () => launchMatch(true, 50));
 
+    function hideAllHostScreens() {
+      hostLobbyView.classList.add('hidden');
+      hostGame.classList.add('hidden');
+      hostRoundEnd.classList.add('hidden');
+      hostMilestone.classList.add('hidden');
+      hostGameOver.classList.add('hidden');
+      hostDrawScreen.classList.add('hidden');
+      hostColorHuntScreen.classList.add('hidden');
+    }
+
     function launchMatch(isDemo = false, botCount = 0) {
       cancelAutoStart();
       matchQuestionStats = [];
@@ -1571,7 +1617,7 @@
     btnRestart.addEventListener('click', () => {
       cancelAutoStart();
       stopAllAutoScroll();
-      hostGameOver.classList.add('hidden');
+      hideAllHostScreens();
       hostLobbyView.classList.remove('hidden');
       fetchLobbyPresets();
     });
@@ -1664,12 +1710,7 @@
     socket.on('game:new_question', (data) => {
       cancelAutoStart();
       stopAllAutoScroll();
-
-      hostLobbyView.classList.add('hidden');
-      hostRoundEnd.classList.add('hidden');
-      hostMilestone.classList.add('hidden');
-      hostGameOver.classList.add('hidden');
-      hostDrawScreen.classList.add('hidden');
+      hideAllHostScreens();
       hostGame.classList.remove('hidden');
 
       const catLower = (data.category || '').toLowerCase();
@@ -1764,8 +1805,7 @@
         });
       }
 
-      hostGame.classList.add('hidden');
-      hostMilestone.classList.add('hidden');
+      hideAllHostScreens();
       hostRoundEnd.classList.remove('hidden');
 
       playRevealSound();
@@ -1787,9 +1827,9 @@
       hostLeaderboard.innerHTML = '';
       data.leaderboard.forEach((p, idx) => {
         const li = document.createElement('li');
-        let deltaHtml = '<span class="delta-badge delta-same">• 0</span>';
-        if (p.rankDelta > 0) deltaHtml = `<span class="delta-badge delta-up">▲ +${p.rankDelta}</span>`;
-        else if (p.rankDelta < 0) deltaHtml = `<span class="delta-badge delta-down">▼ ${p.rankDelta}</span>`;
+        let deltaHtml = '<span class="delta-badge delta-same">0</span>';
+        if (p.rankDelta > 0) deltaHtml = `<span class="delta-badge delta-up">+${p.rankDelta}</span>`;
+        else if (p.rankDelta < 0) deltaHtml = `<span class="delta-badge delta-down">${p.rankDelta}</span>`;
 
         let flameHtml = '';
         if (p.streak && p.streak >= 2) {
@@ -1831,8 +1871,7 @@
     }
 
     socket.on('game:milestone_leaderboard', (data) => {
-      hostRoundEnd.classList.add('hidden');
-      hostGame.classList.add('hidden');
+      hideAllHostScreens();
       hostMilestone.classList.remove('hidden');
 
       hostMilestoneLeaderboard.innerHTML = '';
@@ -1849,10 +1888,7 @@
 
     socket.on('game:over', (data) => {
       stopAllAutoScroll();
-      hostGame.classList.add('hidden');
-      hostMilestone.classList.add('hidden');
-      hostRoundEnd.classList.add('hidden');
-      hostDrawScreen.classList.add('hidden');
+      hideAllHostScreens();
       hostGameOver.classList.remove('hidden');
 
       lastCompletedMatchData = data;
@@ -1961,9 +1997,8 @@
     });
 
     /* =========================================================
-       DRAW SHOWDOWN HOST CONTROLS & EVENTS (MULTI-ROUND)
+       DRAW SHOWDOWN HOST CONTROLS & EVENTS
     ========================================================= */
-    const hostDrawScreen = document.getElementById('host-draw-screen');
     const hostDrawPrompt = document.getElementById('host-draw-prompt');
     const hostDrawPhase = document.getElementById('host-draw-phase');
     const hostDrawWaveLabel = document.getElementById('host-draw-wave-label');
@@ -1971,30 +2006,15 @@
     const hostDrawSubstatus = document.getElementById('host-draw-substatus');
     const hostDrawGrid = document.getElementById('host-draw-grid');
     const btnDrawNextWave = document.getElementById('btn-draw-next-wave');
-    const btnDrawNextRound = document.getElementById('btn-draw-next-round');
 
     document.getElementById('btn-start-draw').addEventListener('click', () => {
       initAudio();
       const prompt = document.getElementById('draw-prompt-input').value;
-      socket.emit('host:start_draw', {
-        roomCode: currentRoomCode,
-        prompt,
-        resetSession: true
-      });
+      socket.emit('host:start_draw', { roomCode: currentRoomCode, prompt });
     });
 
     btnDrawNextWave.addEventListener('click', () => {
       socket.emit('host:next_draw_wave', currentRoomCode);
-    });
-
-    btnDrawNextRound.addEventListener('click', () => {
-      initAudio();
-      const customPrompt = document.getElementById('draw-prompt-input').value;
-      socket.emit('host:start_draw', {
-        roomCode: currentRoomCode,
-        prompt: customPrompt,
-        resetSession: false
-      });
     });
 
     document.getElementById('btn-draw-stop').addEventListener('click', () => {
@@ -2004,21 +2024,16 @@
     socket.on('draw:start', (data) => {
       cancelAutoStart();
       stopAllAutoScroll();
-      hostLobbyView.classList.add('hidden');
-      hostGame.classList.add('hidden');
-      hostRoundEnd.classList.add('hidden');
-      hostMilestone.classList.add('hidden');
-      hostGameOver.classList.add('hidden');
+      hideAllHostScreens();
       hostDrawScreen.classList.remove('hidden');
 
       hostDrawPhase.textContent = 'DRAWING PHASE';
-      hostDrawWaveLabel.textContent = `Round ${data.roundNumber || 1}`;
+      hostDrawWaveLabel.textContent = '';
       hostDrawPrompt.textContent = `Draw: ${data.prompt}`;
       hostDrawTimer.textContent = data.timeLeft;
       hostDrawSubstatus.textContent = 'Waiting for drawings...';
       hostDrawGrid.innerHTML = '';
       btnDrawNextWave.style.display = 'none';
-      btnDrawNextRound.style.display = 'none';
     });
 
     socket.on('draw:submission_count', (data) => {
@@ -2027,18 +2042,15 @@
 
     socket.on('draw:timer_tick', (data) => {
       hostDrawTimer.textContent = data.timeLeft;
-      if (data.timeLeft <= 3 && data.timeLeft > 0) {
-        playTickSound(true);
-      }
+      if (data.timeLeft <= 3 && data.timeLeft > 0) playTickSound(true);
     });
 
     socket.on('draw:wave_vote', (data) => {
       hostDrawPhase.textContent = 'CROWD VOTING';
-      hostDrawWaveLabel.textContent = `Round ${data.roundNumber || 1} | Wave ${data.waveNumber} of ${data.totalWaves}`;
+      hostDrawWaveLabel.textContent = `Wave ${data.waveNumber} of ${data.totalWaves}`;
       hostDrawTimer.textContent = data.timeLeft;
       hostDrawSubstatus.textContent = 'Vote on your phone (no voting for your own drawing)';
       btnDrawNextWave.style.display = 'inline-block';
-      btnDrawNextRound.style.display = 'none';
       hostDrawGrid.innerHTML = '';
 
       data.entries.forEach((e) => {
@@ -2063,6 +2075,7 @@
 
     socket.on('draw:wave_results', (data) => {
       hostDrawPhase.textContent = 'WAVE RESULTS';
+      hostDrawSubstatus.textContent = 'Points awarded. Click Next Wave to continue.';
       playRevealSound();
       data.entries.forEach((e) => {
         const card = document.getElementById(`host-draw-card-${e.id}`);
@@ -2071,20 +2084,81 @@
           card.style.boxShadow = '0 0 24px rgba(16,185,129,0.5)';
         }
       });
-
-      if (data.hasMoreWaves) {
-        btnDrawNextWave.style.display = 'inline-block';
-        btnDrawNextRound.style.display = 'none';
-        hostDrawSubstatus.textContent = `Round ${data.roundNumber || 1} wave complete. Click Next Wave to continue.`;
-      } else {
-        btnDrawNextWave.style.display = 'none';
-        btnDrawNextRound.style.display = 'inline-block';
-        hostDrawSubstatus.textContent = `Round ${data.roundNumber || 1} complete. Click Next Draw Round or End Draw.`;
-      }
     });
 
     socket.on('draw:ended', () => {
-      hostDrawScreen.classList.add('hidden');
+      hideAllHostScreens();
+      hostLobbyView.classList.remove('hidden');
+    });
+
+    /* =========================================================
+       COLOR HUNT HOST CONTROLS & EVENTS (1-10 ROUNDS)
+    ========================================================= */
+    const chRoundBadge = document.getElementById('ch-round-badge');
+    const chStatusText = document.getElementById('ch-status-text');
+    const chTimer = document.getElementById('ch-timer');
+    const chSwatchBanner = document.getElementById('ch-swatch-banner');
+    const chSwatchName = document.getElementById('ch-swatch-name');
+    const chSwatchMeta = document.getElementById('ch-swatch-meta');
+    const chResultsGrid = document.getElementById('ch-results-grid');
+
+    document.getElementById('btn-start-color-hunt').addEventListener('click', () => {
+      initAudio();
+      const rounds = Number(document.getElementById('color-hunt-rounds').value) || 3;
+      socket.emit('host:start_color_hunt', { roomCode: currentRoomCode, rounds });
+    });
+
+    document.getElementById('btn-ch-stop').addEventListener('click', () => {
+      socket.emit('host:stop_color_hunt', currentRoomCode);
+    });
+
+    socket.on('color_hunt:start', (data) => {
+      cancelAutoStart();
+      stopAllAutoScroll();
+      hideAllHostScreens();
+      hostColorHuntScreen.classList.remove('hidden');
+
+      chRoundBadge.textContent = `COLOR HUNT - ROUND ${data.roundNumber}/${data.totalRounds}`;
+      chStatusText.textContent = '0 / 0 Scanned';
+      chTimer.textContent = data.timeLeft;
+      chSwatchBanner.style.background = data.target.hex;
+      chSwatchName.textContent = data.target.name;
+      chSwatchMeta.textContent = `${data.target.family} - ${data.target.hex}`;
+      chResultsGrid.innerHTML = '';
+    });
+
+    socket.on('color_hunt:submission_count', (data) => {
+      chStatusText.textContent = `${data.submittedCount} / ${data.totalPlayers} Scanned`;
+    });
+
+    socket.on('color_hunt:timer_tick', (data) => {
+      chTimer.textContent = data.timeLeft;
+      if (data.timeLeft <= 3 && data.timeLeft > 0) playTickSound(true);
+    });
+
+    socket.on('color_hunt:results', (data) => {
+      playRevealSound();
+      chStatusText.textContent = data.hasMoreRounds
+        ? `Round ${data.roundNumber} complete. Next shade starts soon...`
+        : `Final round complete. Returning to lobby...`;
+      chResultsGrid.innerHTML = '';
+
+      data.entries.forEach((e, idx) => {
+        const card = document.createElement('div');
+        const rgbCss = `rgb(${e.rgb.r}, ${e.rgb.g}, ${e.rgb.b})`;
+        card.style.cssText = `background:rgba(15,23,42,0.9); border:2px solid ${idx === 0 ? '#10b981' : '#334155'}; border-radius:14px; padding:0.7rem; text-align:center;`;
+        card.innerHTML = `
+          <div style="width:100%; height:70px; border-radius:10px; background:${rgbCss}; border:1px solid rgba(255,255,255,0.2);"></div>
+          <div style="font-weight:900; margin-top:0.4rem;">#${idx + 1} ${e.badge ? `${e.badge} ` : ''}${e.name}</div>
+          <div style="font-size:0.8rem; color:#94a3b8; font-weight:700;">Delta E: ${e.deltaE}</div>
+          <div style="font-size:0.9rem; color:var(--cyan); font-weight:900;">+${e.points} pts</div>
+        `;
+        chResultsGrid.appendChild(card);
+      });
+    });
+
+    socket.on('color_hunt:ended', () => {
+      hideAllHostScreens();
       hostLobbyView.classList.remove('hidden');
     });
 
